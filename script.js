@@ -47,15 +47,12 @@ window.addEventListener('DOMContentLoaded', () => {
   // Three.js Loading Manager para sa mga Featured Images
   window.vyperLoadManager = new THREE.LoadingManager();
   
-  window.vyperLoadManager.onProgress = function (url, itemsLoaded, itemsTotal) {
-    const progress = Math.round((itemsLoaded / itemsTotal) * 100);
-    if (loaderStatus) {
-      loaderStatus.textContent = `LOADING THE WEBSITE [${progress}%]`;
-    }
-  };
+  let isLoadedTriggered = false;
 
-  window.vyperLoadManager.onLoad = function () {
-    // Kapag 100% na at tapos na i-load ang lahat ng images
+  function proceedAfterLoad() {
+    if (isLoadedTriggered) return;
+    isLoadedTriggered = true;
+    
     clearInterval(fallbackTimer);
     cancelAnimationFrame(animFrameId);
     if (loaderStatus) loaderStatus.textContent = `LOADING THE WEBSITE [100%]`;
@@ -66,17 +63,31 @@ window.addEventListener('DOMContentLoaded', () => {
         gateModal.classList.add('active', 'opened');
       }
     }, 500);
+  }
+
+  window.vyperLoadManager.onProgress = function (url, itemsLoaded, itemsTotal) {
+    const progress = Math.round((itemsLoaded / itemsTotal) * 100);
+    if (loaderStatus && !isLoadedTriggered) {
+      loaderStatus.textContent = `LOADING THE WEBSITE [${progress}%]`;
+    }
   };
 
-  // Fallback timer sakaling magka-issue sa network para hindi maipit sa loading
+  window.vyperLoadManager.onLoad = function () {
+    proceedAfterLoad();
+  };
+
+  // Fallback timer na pilit mag-a-unlock para hindi maipit kahit may mabagal na asset
   let currentProg = 0;
   const fallbackTimer = setInterval(() => {
-    currentProg += 5;
-    if (currentProg >= 95) clearInterval(fallbackTimer);
-    if (loaderStatus && currentProg < 95) {
+    currentProg += 4;
+    if (currentProg >= 100) {
+      currentProg = 100;
+      proceedAfterLoad();
+    }
+    if (loaderStatus && !isLoadedTriggered) {
       loaderStatus.textContent = `LOADING THE WEBSITE [${currentProg}%]`;
     }
-  }, 100);
+  }, 90);
 
   initStarfield();
   
