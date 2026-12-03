@@ -36,7 +36,7 @@ body {
   position: relative;
 }
 
-/* Kapag bukas ang modal, i-lock ang body para hindi mag-scroll sa likod */
+/* I-lock ang scroll ng buong site kapag may active modal o preloader */
 body.modal-open {
   overflow: hidden !important;
   height: 100vh !important;

@@ -563,3 +563,36 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+// =========================================================
+// AGE VERIFICATION GATE CONTROLS (AUTO-ADDED)
+// =========================================================
+window.addEventListener('DOMContentLoaded', () => {
+  const bodyEl = document.body;
+  
+  // Sa simula, i-lock muna ang scroll habang lumilitaw ang preloader/gate
+  bodyEl.classList.add('modal-open');
+
+  // Kunin ang mga buttons base sa kanilang text o class kung sakaling walang ID
+  const buttons = document.querySelectorAll('#accessGateModal button, .age-gate-btn, .btn-yes, .btn-no');
+  
+  buttons.forEach(btn => {
+    const text = btn.textContent.trim().toUpperCase();
+    
+    if (text === 'YES') {
+      btn.addEventListener('click', () => {
+        const gateModal = document.getElementById('accessGateModal');
+        if (gateModal) {
+          gateModal.classList.remove('active', 'opened');
+        }
+        // Alisin ang scroll lock para makapag-scroll na sa homepage
+        bodyEl.classList.remove('modal-open');
+      });
+    } else if (text === 'NO') {
+      btn.addEventListener('click', () => {
+        // Auto exit papunta sa blangkong pahina o ibang site
+        window.location.replace("about:blank");
+      });
+    }
+  });
+});
