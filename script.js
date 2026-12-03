@@ -1,15 +1,77 @@
 // =========================================================
-// 1. STARFIELD & GOLD PARTICLES BACKGROUND ANIMATION
+// 0. PRELOADER & SON DAVEN STYLE VYPER SLITHER ANIMATION
 // =========================================================
-document.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', () => {
+  const preloader = document.getElementById('preloader');
+  const loaderStatus = document.getElementById('loaderStatus');
+  const gateModal = document.getElementById('accessGateModal');
+
+  const canvas = document.getElementById('vyperSlitherCanvas');
+  const ctx = canvas ? canvas.getContext('2d') : null;
+
+  function resizeCanvas() {
+    if (!canvas) return;
+    canvas.width = window.innerWidth > 768 ? 600 : 320;
+    canvas.height = window.innerHeight > 768 ? 260 : 180;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  let progress = 0;
+  let animFrameId;
+  let waveOffset = 0;
+
+  function drawVyperSlither() {
+    if (!ctx || !canvas) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    waveOffset += 0.04;
+    const centerY = canvas.height / 2;
+    const segments = 24;
+    const spacing = canvas.width / segments;
+
+    for (let i = 0; i < segments; i++) {
+      const x = i * spacing + (canvas.width * 0.1);
+      const y = centerY + Math.sin(waveOffset + i * 0.3) * 35 + Math.cos(waveOffset * 0.5 + i * 0.15) * 15;
+      const heightFactor = 45 + Math.sin(i * 0.4) * 15;
+
+      ctx.fillStyle = "#8c7a5b";
+      for (let sy = -heightFactor; sy < heightFactor; sy += 6) {
+        ctx.fillRect(x, y + sy, 4, 3);
+      }
+    }
+
+    animFrameId = requestAnimationFrame(drawVyperSlither);
+  }
+  drawVyperSlither();
+
+  const interval = setInterval(() => {
+    progress += Math.floor(Math.random() * 15) + 8;
+    if (progress >= 100) {
+      progress = 100;
+      clearInterval(interval);
+      cancelAnimationFrame(animFrameId);
+
+      setTimeout(() => {
+        if (preloader) preloader.classList.add('fade-out');
+        if (gateModal) {
+          gateModal.classList.add('active', 'opened');
+        }
+      }, 600);
+    }
+    if (loaderStatus) loaderStatus.textContent = `LOADING THE WEBSITE [${progress}%]`;
+  }, 70);
+
   initStarfield();
   
-  // Siguraduhing lumilitaw agad ang lahat ng anim-reveal elements
   document.querySelectorAll('.anim-reveal').forEach(el => {
     el.classList.add('is-visible');
   });
 });
 
+// =========================================================
+// 1. STARFIELD & GOLD PARTICLES BACKGROUND ANIMATION
+// =========================================================
 function initStarfield() {
   const canvas = document.getElementById('starfieldCanvas');
   if (!canvas) return;
@@ -399,6 +461,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const previewModal = document.getElementById("previewModal");
     if (previewModal && previewModal.classList.contains("active")) return;
 
+    const gateModal = document.getElementById("accessGateModal");
+    if (gateModal && gateModal.classList.contains("active") && !gateModal.classList.contains("fade-out")) return;
+
     if (e.target.closest('#webgl-container')) {
       return; 
     }
@@ -432,4 +497,42 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 750);
     }
   }, { passive: false });
+});
+
+// =========================================================
+// 5. CINEMATIC STARTUP AGE GATE & MOUSE PARALLAX CONTROLLER
+// =========================================================
+document.addEventListener("DOMContentLoaded", () => {
+  const gateModal = document.getElementById("accessGateModal");
+  const gateParallaxBg = document.getElementById("gateParallaxBg");
+  const gateYesBtn = document.getElementById("gateYesBtn");
+  const gateNoBtn = document.getElementById("gateNoBtn");
+
+  window.addEventListener('mousemove', (e) => {
+    if (gateModal && gateModal.classList.contains('active') && !gateModal.classList.contains('fade-out')) {
+      const x = (e.clientX / window.innerWidth - 0.5) * 25;
+      const y = (e.clientY / window.innerHeight - 0.5) * 25;
+      if (gateParallaxBg) {
+        gateParallaxBg.style.transform = `translate(${x}px, ${y}px)`;
+      }
+    }
+  });
+
+  if (gateYesBtn) {
+    gateYesBtn.addEventListener('click', () => {
+      gateModal.classList.add('fade-out');
+      setTimeout(() => {
+        gateModal.classList.remove('active', 'opened');
+      }, 800);
+    });
+  }
+
+  if (gateNoBtn) {
+    gateNoBtn.addEventListener('click', () => {
+      gateModal.classList.add('fade-out');
+      setTimeout(() => {
+        gateModal.classList.remove('active', 'opened');
+      }, 800);
+    });
+  }
 });
