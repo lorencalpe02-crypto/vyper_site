@@ -4,7 +4,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   initStarfield();
   
-  // Siguraduhing lumilitaw agad ang lahat ng anim-reveal elements para hindi maging blangko
+  // Siguraduhing lumilitaw agad ang lahat ng anim-reveal elements
   document.querySelectorAll('.anim-reveal').forEach(el => {
     el.classList.add('is-visible');
   });
