@@ -1,77 +1,15 @@
-<<<<<<< HEAD
-// =========================================================
-// 0. PRELOADER & SON DAVEN STYLE VYPER SLITHER ANIMATION
-// =========================================================
-window.addEventListener('DOMContentLoaded', () => {
-  const preloader = document.getElementById('preloader');
-  const loaderStatus = document.getElementById('loaderStatus');
-  const gateModal = document.getElementById('accessGateModal');
-
-  // Init Vyper Slither Canvas Animation
-  const canvas = document.getElementById('vyperSlitherCanvas');
-  const ctx = canvas ? canvas.getContext('2d') : null;
-
-  function resizeCanvas() {
-    if (!canvas) return;
-    canvas.width = window.innerWidth > 768 ? 600 : 320;
-    canvas.height = window.innerHeight > 768 ? 260 : 180;
-  }
-  resizeCanvas();
-  window.addEventListener('resize', resizeCanvas);
-
-  let progress = 0;
-  let animFrameId;
-  let waveOffset = 0;
-
-  function drawVyperSlither() {
-    if (!ctx || !canvas) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    waveOffset += 0.04;
-    const centerY = canvas.height / 2;
-    const segments = 24;
-    const spacing = canvas.width / segments;
-
-    for (let i = 0; i < segments; i++) {
-      const x = i * spacing + (canvas.width * 0.1);
-      const y = centerY + Math.sin(waveOffset + i * 0.3) * 35 + Math.cos(waveOffset * 0.5 + i * 0.15) * 15;
-      const heightFactor = 45 + Math.sin(i * 0.4) * 15;
-
-      ctx.fillStyle = "#8c7a5b";
-      for (let sy = -heightFactor; sy < heightFactor; sy += 6) {
-        ctx.fillRect(x, y + sy, 4, 3);
-      }
-    }
-
-    animFrameId = requestAnimationFrame(drawVyperSlither);
-  }
-  drawVyperSlither();
-
-  // Loading progress simulation
-  const interval = setInterval(() => {
-    progress += Math.floor(Math.random() * 15) + 8;
-    if (progress >= 100) {
-      progress = 100;
-      clearInterval(interval);
-      cancelAnimationFrame(animFrameId);
-
-      setTimeout(() => {
-        if (preloader) preloader.classList.add('fade-out');
-        
-        if (gateModal) {
-          gateModal.classList.add('active', 'opened');
-        }
-      }, 800);
-    }
-    if (loaderStatus) loaderStatus.textContent = `LOADING THE WEBSITE [${progress}%]`;
-  }, 90);
-
-  initStarfield();
-});
-
 // =========================================================
 // 1. STARFIELD & GOLD PARTICLES BACKGROUND ANIMATION
 // =========================================================
+document.addEventListener('DOMContentLoaded', () => {
+  initStarfield();
+  
+  // Siguraduhing lumilitaw agad ang lahat ng anim-reveal elements para hindi maging blangko
+  document.querySelectorAll('.anim-reveal').forEach(el => {
+    el.classList.add('is-visible');
+  });
+});
+
 function initStarfield() {
   const canvas = document.getElementById('starfieldCanvas');
   if (!canvas) return;
@@ -332,7 +270,6 @@ function closeTapeModal() {
   document.body.classList.remove('modal-open'); 
   isHolding = false;
 
-  // Panatilihin ang eksaktong pwesto sa mobile at desktop
   window.scrollTo({
     top: currentScrollY,
     behavior: 'instant'
@@ -341,38 +278,39 @@ function closeTapeModal() {
 
 const closeModalBtn = document.getElementById('closeModal');
 if (closeModalBtn) {
-  closeModalBtn.addEventListener('click', closeTapeModal);
+  closeModalBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    closeTapeModal();
+  });
+}
+
+if (previewModal) {
+  previewModal.addEventListener('click', (e) => {
+    if (e.target === previewModal) {
+      e.preventDefault();
+      closeTapeModal();
+    }
+  });
+
+  previewModal.addEventListener('touchend', (e) => {
+    if (e.target === previewModal) {
+      e.preventDefault();
+      closeTapeModal();
+    }
+  }, { passive: false });
 }
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' || e.keyCode === 27) {
     const previewModal = document.getElementById('previewModal');
     if (previewModal && previewModal.classList.contains('active')) {
-      e.preventDefault(); // Pigilan ang default jump ng browser
-      
-      // I-save ang kasalukuyang pwesto bago isara
+      e.preventDefault();
       const scrollY = window.scrollY;
       closeTapeModal();
-      
-      // I-lock pabalik sa eksaktong pwesto kung saan ka nakatayo
       window.scrollTo({ top: scrollY, behavior: 'instant' });
     }
   }
 });
-
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' || e.keyCode === 27) {
-    closeTapeModal();
-  }
-});
-
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) entry.target.classList.add('is-visible');
-  });
-}, { threshold: 0.15 });
-
-document.querySelectorAll('.anim-reveal').forEach(el => revealObserver.observe(el));
 
 const raycaster = new THREE.Raycaster();
 const mouseVec = new THREE.Vector2();
@@ -460,9 +398,6 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("wheel", (e) => {
     const previewModal = document.getElementById("previewModal");
     if (previewModal && previewModal.classList.contains("active")) return;
-    
-    const gateModal = document.getElementById("accessGateModal");
-    if (gateModal && gateModal.classList.contains("active") && !gateModal.classList.contains("fade-out")) return;
 
     if (e.target.closest('#webgl-container')) {
       return; 
@@ -498,195 +433,3 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }, { passive: false });
 });
-
-// =========================================================
-// 5. CINEMATIC STARTUP AGE GATE & MOUSE PARALLAX CONTROLLER
-// =========================================================
-document.addEventListener("DOMContentLoaded", () => {
-  const gateModal = document.getElementById("accessGateModal");
-  const gateParallaxBg = document.getElementById("gateParallaxBg");
-  const gateYesBtn = document.getElementById("gateYesBtn");
-  const gateNoBtn = document.getElementById("gateNoBtn");
-
-  window.addEventListener('mousemove', (e) => {
-    if (gateModal && gateModal.classList.contains('active') && !gateModal.classList.contains('fade-out')) {
-      const x = (e.clientX / window.innerWidth - 0.5) * 25;
-      const y = (e.clientY / window.innerHeight - 0.5) * 25;
-      if (gateParallaxBg) {
-        gateParallaxBg.style.transform = `translate(${x}px, ${y}px)`;
-      }
-    }
-  });
-
-  if (gateYesBtn) {
-    gateYesBtn.addEventListener('click', () => {
-      gateModal.classList.add('fade-out');
-      setTimeout(() => {
-        gateModal.classList.remove('active', 'opened');
-      }, 800);
-    });
-  }
-
-  if (gateNoBtn) {
-    gateNoBtn.addEventListener('click', () => {
-      gateModal.classList.add('fade-out');
-      setTimeout(() => {
-        gateModal.classList.remove('active', 'opened');
-      }, 800);
-    });
-  }
-});
-=======
-// 1. Bilibili Pop-up Modal Logic
-const openModalBtn = document.getElementById('openBilibiliModal');
-const closeModalBtn = document.getElementById('closeBilibiliModal');
-const bilibiliModal = document.getElementById('bilibiliModal');
-
-if (openModalBtn && bilibiliModal) {
-  openModalBtn.addEventListener('click', () => {
-    bilibiliModal.classList.add('open');
-  });
-
-  closeModalBtn.addEventListener('click', () => {
-    bilibiliModal.classList.remove('open');
-  });
-
-  bilibiliModal.addEventListener('click', (e) => {
-    if (e.target === bilibiliModal) {
-      bilibiliModal.classList.remove('open');
-    }
-  });
-}
-
-// 2. Interactive Touch-Hold Drag + Auto Infinite Marquee Slider
-function initDraggableMarquee(trackId, direction = 1, baseSpeed = 0.6) {
-  const track = document.getElementById(trackId);
-  if (!track) return;
-  const container = track.parentElement;
-
-  let currentX = 0;
-  let isDragging = false;
-  let isHovering = false;
-  let startX = 0;
-  let prevTranslate = 0;
-  let hasMoved = false;
-  let activeCard = null;
-
-  // I-animate ang tuloy-tuloy na paggalaw
-  function animate() {
-    const halfWidth = track.scrollWidth / 2;
-
-    if (!isDragging && !isHovering && halfWidth > 0) {
-      currentX += baseSpeed * direction;
-    }
-
-    // Seamless infinite loop wrap-around
-    if (halfWidth > 0) {
-      if (currentX >= 0) {
-        currentX -= halfWidth;
-      } else if (currentX <= -halfWidth) {
-        currentX += halfWidth;
-      }
-    }
-
-    track.style.transform = `translate3d(${currentX}px, 0, 0)`;
-    requestAnimationFrame(animate);
-  }
-
-  // Simulan sa gitnang offset kapag pakanan ang galaw para walang putol
-  setTimeout(() => {
-    if (direction === 1) {
-      currentX = -(track.scrollWidth / 2);
-    }
-    requestAnimationFrame(animate);
-  }, 50);
-
-  // Desktop Hover Pause
-  container.addEventListener('mouseenter', () => {
-    isHovering = true;
-  });
-
-  container.addEventListener('mouseleave', () => {
-    isHovering = false;
-    isDragging = false;
-    if (activeCard) {
-      activeCard.classList.remove('holding');
-      activeCard = null;
-    }
-  });
-
-  // Pointer Events (Gumagana pareho sa Mobile Touch-Hold at Mouse Drag)
-  container.addEventListener('pointerdown', (e) => {
-    // Kung yung "WATCH ↗" button mismo ang pinindot, hayaang mag-open ang link
-    if (e.target.closest('.card-btn')) return;
-
-    isDragging = true;
-    hasMoved = false;
-    startX = e.clientX;
-    prevTranslate = currentX;
-
-    // Pa-ilawin at i-highlight ang card na hinahawakan (hold)
-    const card = e.target.closest('.card');
-    if (card) {
-      document.querySelectorAll('.card').forEach(c => c.classList.remove('tapped', 'holding'));
-      card.classList.add('holding');
-      activeCard = card;
-    }
-  });
-
-  window.addEventListener('pointermove', (e) => {
-    if (!isDragging) return;
-    const diff = e.clientX - startX;
-    if (Math.abs(diff) > 5) {
-      hasMoved = true;
-    }
-    currentX = prevTranslate + diff;
-  });
-
-  window.addEventListener('pointerup', () => {
-    if (!isDragging) return;
-    isDragging = false;
-
-    if (activeCard) {
-      activeCard.classList.remove('holding');
-      // Kapag mabilis na tap lang (hindi hinila), panatilihing naka-show ang details ng card
-      if (!hasMoved) {
-        activeCard.classList.add('tapped');
-      }
-      activeCard = null;
-    }
-  });
-}
-
-// Row 1: Gumagalaw pakanan (direction = 1), Row 2: Gumagalaw pakaliwa (direction = -1)
-initDraggableMarquee('row1', 1, 0.55);
-initDraggableMarquee('row2', -1, 0.55);
-
-// Kapag pinindot ang labas ng cards, itago ang tapped overlay
-document.addEventListener('pointerdown', (e) => {
-  if (!e.target.closest('.card')) {
-    document.querySelectorAll('.card').forEach(c => c.classList.remove('tapped'));
-  }
-});
-
-// 3. Side Dots Scroll Watcher
-const sections = document.querySelectorAll('section');
-const dots = document.querySelectorAll('.dot');
-
-window.addEventListener('scroll', () => {
-  let current = '';
-  sections.forEach(section => {
-    const sectionTop = section.offsetTop;
-    if (window.scrollY >= sectionTop - 300) {
-      current = section.getAttribute('id');
-    }
-  });
-
-  dots.forEach(dot => {
-    dot.classList.remove('active');
-    if (dot.getAttribute('href') === `#${current}`) {
-      dot.classList.add('active');
-    }
-  });
-});
->>>>>>> 6ed54c8fea814e8cd0bb06b3c43774aab9d6ea51
