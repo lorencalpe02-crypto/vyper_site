@@ -1,5 +1,5 @@
 // =========================================================
-// 0. PRELOADER & SON DAVEN STYLE VYPER SLITHER ANIMATION
+// 0. PRELOADER WITH THREE.JS LOADING MANAGER & AGE GATE
 // =========================================================
 window.addEventListener('DOMContentLoaded', () => {
   const preloader = document.getElementById('preloader');
@@ -17,7 +17,6 @@ window.addEventListener('DOMContentLoaded', () => {
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
 
-  let progress = 0;
   let animFrameId;
   let waveOffset = 0;
 
@@ -45,22 +44,39 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   drawVyperSlither();
 
-  const interval = setInterval(() => {
-    progress += Math.floor(Math.random() * 15) + 8;
-    if (progress >= 100) {
-      progress = 100;
-      clearInterval(interval);
-      cancelAnimationFrame(animFrameId);
-
-      setTimeout(() => {
-        if (preloader) preloader.classList.add('fade-out');
-        if (gateModal) {
-          gateModal.classList.add('active', 'opened');
-        }
-      }, 600);
+  // Three.js Loading Manager para sa mga Featured Images
+  window.vyperLoadManager = new THREE.LoadingManager();
+  
+  window.vyperLoadManager.onProgress = function (url, itemsLoaded, itemsTotal) {
+    const progress = Math.round((itemsLoaded / itemsTotal) * 100);
+    if (loaderStatus) {
+      loaderStatus.textContent = `LOADING THE WEBSITE [${progress}%]`;
     }
-    if (loaderStatus) loaderStatus.textContent = `LOADING THE WEBSITE [${progress}%]`;
-  }, 70);
+  };
+
+  window.vyperLoadManager.onLoad = function () {
+    // Kapag 100% na at tapos na i-load ang lahat ng images
+    clearInterval(fallbackTimer);
+    cancelAnimationFrame(animFrameId);
+    if (loaderStatus) loaderStatus.textContent = `LOADING THE WEBSITE [100%]`;
+
+    setTimeout(() => {
+      if (preloader) preloader.classList.add('fade-out');
+      if (gateModal) {
+        gateModal.classList.add('active', 'opened');
+      }
+    }, 500);
+  };
+
+  // Fallback timer sakaling magka-issue sa network para hindi maipit sa loading
+  let currentProg = 0;
+  const fallbackTimer = setInterval(() => {
+    currentProg += 5;
+    if (currentProg >= 95) clearInterval(fallbackTimer);
+    if (loaderStatus && currentProg < 95) {
+      loaderStatus.textContent = `LOADING THE WEBSITE [${currentProg}%]`;
+    }
+  }, 100);
 
   initStarfield();
   
@@ -177,7 +193,7 @@ scene.add(tapeGroup);
 
 const tapeMeshes = [];
 const plasticMat = new THREE.MeshStandardMaterial({ color: 0x141417, roughness: 0.45, metalness: 0.25 });
-const textureLoader = new THREE.TextureLoader();
+const textureLoader = new THREE.TextureLoader(window.vyperLoadManager);
 
 archiveItems.forEach((item, index) => {
   const coverTex = textureLoader.load(item.img);
