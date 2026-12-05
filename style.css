@@ -657,55 +657,92 @@ body.modal-open {
 }
 
 /* =========================================================
-   MOBILE RESPONSIVE ADAPTATION (Clean Top Media & Bottom Details)
+   MOBILE RESPONSIVE TAPE CONTROLS & HUD FIX
 ========================================================== */
 @media (max-width: 900px) {
-  .modal-container-split {
-    flex-direction: column-reverse;
-    overflow-y: auto;
-    height: 100vh;
+  .vhs-telemetry-hud {
+    position: absolute;
+    bottom: 20px;
+    left: 15px;
+    right: 15px;
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
-  .modal-media-panel {
+  .telemetry-center {
     width: 100%;
-    height: 45vh;
-    min-height: 280px;
-    flex-shrink: 0;
+    max-width: 100%;
+    background: rgba(11, 11, 13, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 16px;
+    pointer-events: auto;
+    backdrop-filter: blur(8px);
+    margin-bottom: 0;
   }
 
-  .modal-hero-bg {
-    object-position: top center;
+  .tape-code {
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: var(--gold-primary);
+    margin-bottom: 2px;
   }
 
-  .media-fade-overlay {
-    background: linear-gradient(180deg, rgba(12,12,14,0.1) 0%, #0c0c0e 90%);
+  .tape-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #fff;
   }
 
-  .modal-sidebar-panel {
+  .tape-tagline {
+    font-size: 0.62rem;
+    line-height: 1.4;
+    margin-bottom: 10px;
+    color: var(--text-muted);
+  }
+
+  /* Itago muna ang desktop meta row kung meron man sa mobile */
+  .desktop-inspect-row {
+    display: none !important;
+  }
+
+  /* Ayusin ang pwesto ng PREV, INSPECT, at NEXT sa mobile */
+  .mobile-inspect-controls {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
     width: 100%;
-    min-width: 100%;
-    height: auto;
-    min-height: 55vh;
-    padding: 24px 20px;
-    justify-content: flex-start;
-    gap: 16px;
+    margin-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 12px;
+    pointer-events: auto;
   }
 
-  .sidebar-body-content {
-    margin: 0;
-    gap: 12px;
+  .mobile-btn, .mobile-inspect-btn {
+    flex: 1;
+    padding: 10px 4px;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--text-main);
+    cursor: pointer;
   }
 
-  .modal-title-main {
-    font-size: 1.6rem;
+  .mobile-inspect-btn {
+    background: rgba(212, 175, 55, 0.15);
+    border: 1px solid var(--gold-primary);
+    color: var(--gold-primary);
+    font-weight: bold;
   }
 
-  .sidebar-top-bar {
-    margin-bottom: 5px;
-  }
-
-  .sidebar-footer-action {
-    padding-top: 10px;
-    padding-bottom: 20px;
+  /* Itago ang ilalim na HUD bar sa mobile para hindi sumikip ang screen */
+  .hud-bottom-bar {
+    display: none !important;
   }
 }
