@@ -5,6 +5,10 @@ window.addEventListener('DOMContentLoaded', () => {
   const preloader = document.getElementById('preloader');
   const loaderStatus = document.getElementById('loaderStatus');
   const gateModal = document.getElementById('accessGateModal');
+  const bodyEl = document.body;
+
+  // Lock scroll habang nasa Preloader / Age Gate pa
+  bodyEl.classList.add('modal-open');
 
   const canvas = document.getElementById('vyperSlitherCanvas');
   const ctx = canvas ? canvas.getContext('2d') : null;
@@ -93,6 +97,34 @@ window.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.anim-reveal').forEach(el => {
     el.classList.add('is-visible');
   });
+});
+
+// =========================================================
+// AGE VERIFICATION GATE CONTROLS
+// =========================================================
+window.addEventListener('DOMContentLoaded', () => {
+  const bodyEl = document.body;
+  const gateModal = document.getElementById('accessGateModal');
+  const gateYesBtn = document.getElementById('gateYesBtn');
+  const gateNoBtn = document.getElementById('gateNoBtn');
+
+  if (gateYesBtn) {
+    gateYesBtn.addEventListener('click', () => {
+      if (gateModal) {
+        gateModal.classList.add('fade-out');
+        setTimeout(() => {
+          gateModal.classList.remove('active', 'opened');
+        }, 800);
+      }
+      bodyEl.classList.remove('modal-open');
+    });
+  }
+
+  if (gateNoBtn) {
+    gateNoBtn.addEventListener('click', () => {
+      window.location.replace("about:blank");
+    });
+  }
 });
 
 // =========================================================
@@ -394,7 +426,6 @@ function closeTapeModal() {
   });
 }
 
-// Hook up [ INSPECT TAPE ] button
 if (inspectActiveBtn) {
   inspectActiveBtn.addEventListener('click', (e) => {
     e.preventDefault();
@@ -561,13 +592,11 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // =========================================================
-// 5. CINEMATIC STARTUP AGE GATE
+// 5. CINEMATIC STARTUP AGE GATE PARALLAX
 // =========================================================
 document.addEventListener("DOMContentLoaded", () => {
   const gateModal = document.getElementById("accessGateModal");
   const gateParallaxBg = document.getElementById("gateParallaxBg");
-  const gateYesBtn = document.getElementById("gateYesBtn");
-  const gateNoBtn = document.getElementById("gateNoBtn");
 
   window.addEventListener('mousemove', (e) => {
     if (gateModal && gateModal.classList.contains('active') && !gateModal.classList.contains('fade-out')) {
@@ -578,22 +607,5 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   });
-
-  if (gateYesBtn) {
-    gateYesBtn.addEventListener('click', () => {
-      gateModal.classList.add('fade-out');
-      setTimeout(() => {
-        gateModal.classList.remove('active', 'opened');
-      }, 800);
-    });
-  }
-
-  if (gateNoBtn) {
-    gateNoBtn.addEventListener('click', () => {
-      gateModal.classList.add('fade-out');
-      setTimeout(() => {
-        gateModal.classList.remove('active', 'opened');
-      }, 800);
-    });
-  }
 });
+```[cite: 2]

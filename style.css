@@ -211,42 +211,9 @@ body.modal-open {
   color: var(--gold-primary);
 }
 
-/* SECTION 2: FEATURED 3D VAULT & STUDIO DIALECT BACKGROUND */
+/* SECTION 2: FEATURED 3D VAULT */
 .featured-section {
   background-color: #0b0b0e;
-}
-
-.studio-bg-typography {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 100%;
-  transform: translateY(-50%);
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.12;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.ticker-track {
-  display: inline-flex;
-  white-space: nowrap;
-  animation: bgTickerMove 25s linear infinite;
-}
-
-.bg-ticker-text {
-  font-family: ui-monospace, monospace;
-  font-size: clamp(5rem, 14vw, 16rem);
-  font-weight: 900;
-  color: var(--gold-primary);
-  letter-spacing: -0.05em;
-  text-transform: uppercase;
-}
-
-@keyframes bgTickerMove {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
 }
 
 /* VHS TELEMETRY HUD */
@@ -316,10 +283,6 @@ body.modal-open {
 .inspect-tape-btn:hover {
   background: var(--gold-primary);
   color: #000;
-}
-
-.mobile-inspect-controls {
-  display: none;
 }
 
 /* HUD BOTTOM BAR */
@@ -728,76 +691,16 @@ body.modal-open {
   width: auto;
 }
 
-/* RESPONSIVE MEDIA QUERIES FOR MOBILE */
+/* RESPONSIVE */
 @media (max-width: 900px) {
-  .top-nav-wrapper {
-    padding: 15px 20px;
-  }
-  
-  .top-right-links {
-    gap: 15px;
-  }
-  
-  .top-right-links a {
-    font-size: 0.75rem;
-  }
-
-  .desktop-inspect-row {
-    display: none;
-  }
-
-  .hud-bottom-bar .hud-bottom-center {
-    display: none;
-  }
-
-  .vhs-telemetry-hud {
-    left: 20px;
-    right: 20px;
-    bottom: 20px;
-  }
-
-  .telemetry-center {
-    max-width: 100%;
-    padding: 0 5px;
-  }
-
-  .mobile-inspect-controls {
-    display: flex;
-    gap: 10px;
-    margin-top: 15px;
-  }
-
-  .mobile-btn, .mobile-inspect-btn {
-    flex: 1;
-    padding: 10px;
-    font-size: 0.7rem;
-    letter-spacing: 1px;
-    text-align: center;
-  }
-
-  .mobile-inspect-btn {
-    background: rgba(212, 175, 55, 0.15);
-    border: 1px solid var(--gold-primary);
-    color: var(--gold-primary);
-  }
-
-  .comm-layout-grid {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-
-  .community-section {
-    padding: 40px 20px;
-    height: auto;
-  }
-
-  .modal-container-split {
-    grid-template-columns: 1fr;
-    width: 95vw;
-    height: 85vh;
-  }
-
-  .modal-media-panel {
-    display: none;
-  }
+  .top-nav-wrapper { padding: 15px 20px; }
+  .top-right-links { gap: 15px; }
+  .top-right-links a { font-size: 0.75rem; }
+  .hud-bottom-bar .hud-bottom-center { display: none; }
+  .vhs-telemetry-hud { left: 20px; right: 20px; bottom: 20px; }
+  .telemetry-center { max-width: 100%; padding: 0 5px; }
+  .comm-layout-grid { grid-template-columns: 1fr; gap: 40px; }
+  .community-section { padding: 40px 20px; height: auto; }
+  .modal-container-split { grid-template-columns: 1fr; width: 95vw; height: 85vh; }
+  .modal-media-panel { display: none; }
 }
