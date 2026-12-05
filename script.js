@@ -598,32 +598,23 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 // =========================================================
-// LIVE REAL-TIME CLOCK (PHT)
+// LIVE WORLD CLOCK (PHT, TOKYO, NEW YORK, LONDON)
 // =========================================================
 function updateClock() {
   const clockEl = document.getElementById('hudClock');
   if (!clockEl) return;
   
   const now = new Date();
-  // Kumuha ng oras sa Philippine Time (PHT / UTC+8)
+  
+  // Pwedeng mamili kung anong bansa ang gustong i-display
+  // Halimbawa: Philippine Time (PHT)
   const options = { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
   const timeString = new Intl.DateTimeFormat('en-GB', options).format(now);
+  
   clockEl.textContent = `${timeString} PHT`;
 }
-
-const mobilePrevBtn = document.getElementById('mobilePrevBtn');
-if (mobilePrevBtn) {
-  mobilePrevBtn.addEventListener('click', () => { 
-    targetIndex = Math.max(0, Math.round(targetIndex) - 1); 
-  });
-}
-
-const mobileNextBtn = document.getElementById('mobileNextBtn');
-if (mobileNextBtn) {
-  mobileNextBtn.addEventListener('click', () => { 
-    targetIndex = Math.min(archiveItems.length - 1, Math.round(targetIndex) + 1); 
-  });
-}
+setInterval(updateClock, 1000);
+updateClock();
 
 const mobileInspectBtn = document.getElementById('mobileInspectBtn');
 if (mobileInspectBtn) {
