@@ -734,3 +734,47 @@ body.modal-open {
     padding-bottom: 20px;
   }
 }
+
+/* Mobile Inspect Controls (Naka-hide sa PC, lalabas lang sa mobile) */
+.mobile-inspect-controls {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+@media (max-width: 900px) {
+  /* Itago ang bottom hud buttons sa mobile para hindi masikip */
+  .hud-bottom-bar .hud-bottom-center {
+    display: none;
+  }
+
+  /* I-center at ayusin ang padding sa mobile */
+  .vhs-telemetry-hud {
+    left: 15px;
+    right: 15px;
+    bottom: 15px;
+  }
+
+  .telemetry-center {
+    max-width: 100%;
+    padding: 0 5px;
+  }
+
+  /* Ipakita ang hiwalay na buttons sa tabi ng Inspect Tape */
+  .mobile-inspect-controls {
+    display: flex;
+  }
+
+  .mobile-btn {
+    padding: 6px 16px;
+    font-size: 0.65rem;
+  }
+
+  /* Ayusin ang 3D canvas container para hindi mag-overflow sa gilid */
+  #featuredSection {
+    overflow: hidden;
+    position: relative;
+  }
+}

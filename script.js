@@ -321,27 +321,30 @@ if (featuredSection) {
 }
 
 const prevTapeBtn = document.getElementById('prevTapeBtn');
+const mobilePrevBtn = document.getElementById('mobilePrevBtn');
 if (prevTapeBtn) {
   prevTapeBtn.addEventListener('click', () => { 
     isHolding = true; setTimeout(() => { isHolding = false; }, 2000);
     targetIndex = Math.max(0, Math.round(targetIndex) - 1); 
   });
 }
+if (mobilePrevBtn) {
+  mobilePrevBtn.addEventListener('click', () => { 
+    targetIndex = Math.max(0, Math.round(targetIndex) - 1); 
+  });
+}
 
 const nextTapeBtn = document.getElementById('nextTapeBtn');
+const mobileNextBtn = document.getElementById('mobileNextBtn');
 if (nextTapeBtn) {
   nextTapeBtn.addEventListener('click', () => { 
     isHolding = true; setTimeout(() => { isHolding = false; }, 2000);
     targetIndex = Math.min(archiveItems.length - 1, Math.round(targetIndex) + 1); 
   });
 }
-
-const inspectActiveBtn = document.getElementById('inspectActiveBtn');
-if (inspectActiveBtn) {
-  inspectActiveBtn.addEventListener('click', () => {
-    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
-    const item = archiveItems[activeIdx];
-    openTapeModal(item, activeIdx);
+if (mobileNextBtn) {
+  mobileNextBtn.addEventListener('click', () => { 
+    targetIndex = Math.min(archiveItems.length - 1, Math.round(targetIndex) + 1); 
   });
 }
 
