@@ -201,32 +201,39 @@
     </div>
   </section>
 
-  <!-- PREVIEW MODAL -->
+  <!-- PREVIEW MODAL (SPLIT-SCREEN DARK LUXURY LAYOUT) -->
   <div class="preview-modal" id="previewModal">
-    <div class="modal-content">
-      <button class="close-modal" id="closeModal">&times; CLOSE</button>
-      <div class="modal-grid">
-        <div class="modal-poster-wrap">
-          <img id="modalPosterImg" src="" alt="Series Cover">
+    <div class="modal-container-split">
+      <!-- Left Sidebar Panel (May box, logo, pamagat, at info) -->
+      <div class="modal-sidebar-panel">
+        <div class="sidebar-top-bar">
+          <img src="SILVER.PNG" alt="VYPER" class="sidebar-logo-img">
+          <button class="modal-close-x" id="closeModal">&times;</button>
         </div>
-
-        <div class="modal-info">
+        
+        <div class="sidebar-body-content">
           <span class="modal-tag" id="modalTag">VYPER-01 // VOL. 01</span>
-          <h2 id="modalTitle">Series Title</h2>
-          <p id="modalGenre" class="modal-genre">DARK FANTASY // ROYALTY</p>
+          <h2 class="modal-title-main" id="modalTitle">Series Title</h2>
+          <p id="modalGenre" class="modal-genre-sub">DARK FANTASY // ROYALTY</p>
           
-          <div class="about-section-block">
+          <div class="modal-desc-wrapper">
             <h3 class="about-heading">ABOUT</h3>
             <p id="modalDesc">Description here.</p>
           </div>
-
-          <div class="modal-actions">
-            <a href="#" id="modalTgBtn" target="_blank" class="tg-btn">
-              <span>OPEN TO VYPER DEN DRAMA</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-            </a>
-          </div>
         </div>
+
+        <div class="sidebar-footer-action">
+          <a href="#" id="modalTgBtn" target="_blank" class="tg-btn">
+            <span>OPEN TO VYPER DEN DRAMA</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Full-Bleed Media Panel na may Fade sa Gilid -->
+      <div class="modal-media-panel">
+        <div class="media-fade-overlay"></div>
+        <img id="modalPosterImg" src="" alt="Series Cover" class="modal-hero-bg">
       </div>
     </div>
   </div>

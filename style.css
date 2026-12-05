@@ -478,14 +478,12 @@ body.modal-open {
 .anim-reveal.is-visible { opacity: 1; transform: translateY(0); }
 
 /* =========================================================
-   FEATURED PREVIEW MODAL (BLURRED BACKGROUND & ZOOM EFFECT)
+   FEATURED PREVIEW MODAL (SPLIT-SCREEN DARK LUXURY LAYOUT)
 ========================================================== */
 .preview-modal {
   position: fixed;
   inset: 0;
-  background: rgba(3, 3, 5, 0.82);
-  backdrop-filter: blur(25px);
-  -webkit-backdrop-filter: blur(25px);
+  background: rgba(0, 0, 0, 0.95);
   z-index: 9999999;
   display: flex;
   align-items: center;
@@ -494,7 +492,6 @@ body.modal-open {
   visibility: hidden;
   pointer-events: none;
   transition: opacity 0.4s ease, visibility 0.4s ease;
-  padding: 30px;
 }
 
 .preview-modal.active {
@@ -507,61 +504,59 @@ body.modal-open {
   cursor: auto !important;
 }
 
-.modal-content {
-  background: #111115;
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  width: 1050px;
-  max-width: 95vw;
-  padding: 45px;
+.modal-container-split {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #0a0a0c;
   position: relative;
-  box-shadow: 0 35px 100px rgba(0, 0, 0, 0.98), 0 0 35px rgba(212, 175, 55, 0.1);
-  transform: scale(0.92);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
 }
 
-.preview-modal.active .modal-content {
-  transform: scale(1);
+/* Left Sidebar Panel */
+.modal-sidebar-panel {
+  width: 440px;
+  min-width: 440px;
+  height: 100%;
+  background: #0c0c0e;
+  border-right: 1px solid rgba(140, 122, 91, 0.2);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 45px;
+  box-sizing: border-box;
+  z-index: 3;
 }
 
-.close-modal {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: var(--text-muted);
-  padding: 6px 14px;
-  font-size: 0.68rem;
-  letter-spacing: 1.5px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.close-modal:hover {
-  color: var(--gold-primary);
-  border-color: var(--gold-primary);
-}
-
-.modal-grid {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 36px;
+.sidebar-top-bar {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
 }
 
-.modal-poster-wrap img {
-  width: 100%;
-  height: auto;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  display: block;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7);
+.sidebar-logo-img {
+  height: 22px;
+  object-fit: contain;
 }
 
-.modal-info {
+.modal-close-x {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 28px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.modal-close-x:hover {
+  color: var(--gold-primary);
+}
+
+.sidebar-body-content {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  margin: auto 0;
 }
 
 .modal-tag {
@@ -570,32 +565,41 @@ body.modal-open {
   color: var(--gold-primary);
 }
 
-.modal-info h2 {
+.modal-title-main {
   font-family: system-ui, -apple-system, sans-serif;
-  font-size: 1.8rem;
+  font-size: clamp(1.8rem, 2.5vw, 2.6rem);
   font-weight: 700;
   color: var(--text-main);
   letter-spacing: 1px;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
-.modal-genre {
+.modal-genre-sub {
   font-size: 0.7rem;
   letter-spacing: 2px;
   color: var(--gold-primary);
   text-transform: uppercase;
 }
 
-.modal-info p {
-  font-size: 0.84rem;
+.modal-desc-wrapper {
+  margin-top: 10px;
+}
+
+.about-heading {
+  font-size: 0.68rem;
+  letter-spacing: 1.5px;
   color: var(--text-muted);
-  line-height: 1.7;
   margin-bottom: 8px;
 }
 
-.modal-actions {
-  display: flex;
-  flex-direction: column;
+.sidebar-body-content p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.sidebar-footer-action {
+  padding-top: 20px;
 }
 
 .tg-btn {
@@ -603,9 +607,10 @@ body.modal-open {
   align-items: center;
   justify-content: center;
   gap: 10px;
+  width: 100%;
   background: var(--gold-primary);
   color: #000;
-  padding: 14px 24px;
+  padding: 14px 20px;
   text-decoration: none;
   font-size: 0.72rem;
   font-weight: bold;
@@ -617,16 +622,51 @@ body.modal-open {
   opacity: 0.9;
 }
 
-@media (max-width: 899px) {
-  .preloader { padding: 24px 20px 16px 20px; }
-  .top-nav-wrapper { left: 20px; right: 20px; top: 20px; }
-  .crt-bezel-frame { inset: 6px; border-radius: 20px; }
-  .scroll-section { padding: 100px 20px 80px 20px; }
-  .hud-timecode, .hud-bottom-left, .hud-bottom-right, .drag-hint { display: none; }
-  .vhs-telemetry-hud { left: 20px; right: 20px; bottom: 20px; }
-  .hud-bottom-bar { justify-content: center; }
-  .comm-layout-grid { grid-template-columns: 1fr; gap: 40px; }
-  .modal-content { padding: 24px; }
-  .modal-grid { grid-template-columns: 1fr; gap: 20px; }
-  .modal-poster-wrap { max-width: 200px; margin: 0 auto; }
+/* Right Media Panel with Edge Fade */
+.modal-media-panel {
+  flex: 1;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #000;
+}
+
+.modal-hero-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0.9;
+}
+
+/* Ang gradient fade sa kaliwa at gilid para seamless ang paghalo */
+.media-fade-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #0c0c0e 0%, rgba(12,12,14,0.65) 28%, transparent 65%),
+              linear-gradient(0deg, #0c0c0e 0%, transparent 15%),
+              linear-gradient(180deg, #0c0c0e 0%, transparent 15%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Responsive para sa mobile phones */
+@media (max-width: 900px) {
+  .modal-container-split {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .modal-sidebar-panel {
+    width: 100%;
+    min-width: 100%;
+    height: auto;
+    padding: 30px 20px;
+  }
+  .modal-media-panel {
+    height: 320px;
+    min-height: 320px;
+  }
+  .media-fade-overlay {
+    background: linear-gradient(180deg, #0c0c0e 0%, transparent 80%);
+  }
 }
