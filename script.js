@@ -155,24 +155,24 @@ function initStarfield() {
 }
 
 // =========================================================
-// 2. 15 FEATURED SERIES DATA
+// 2. 15 FEATURED SERIES DATA (DUAL ASSET STRATEGY: img3d vs imgModal)
 // =========================================================
 const archiveItems = [
-  { code: "VYPER-01", title: "GUARDED BY A QUEEN", sub: "ROYALTY // DARK FANTASY", img: "Photos/GUARDED BY A QUEEN.png", desc: "A powerful tale of loyalty, power, and protection deep within the dark queen's realm.", tgLink: "https://t.me/thisisvyper/122" },
-  { code: "VYPER-02", title: "DEAR EX, CALL ME AUNTIE", sub: "ROMANCE // DRAMA", img: "Photos/DEAR EX, CALL ME AUNTIE.png", desc: "Intense emotional tension bridging the gap between past heartbreak and the present.", tgLink: "https://t.me/thisisvyper/329" },
-  { code: "VYPER-03", title: "RIDE ME, MY MENTOR", sub: "EXCLUSIVE // TENSION", img: "Photos/RIDE ME, MY MENTOR.png", desc: "An exclusive series exploring power dynamics and deep emotional bonds.", tgLink: "https://t.me/thisisvyper/328" },
-  { code: "VYPER-04", title: "I KISSED A VAMPIRE QUEEN", sub: "SUPERNATURAL // GOTHIC", img: "Photos/I KISSED A VAMPIRE QUEEN.png", desc: "Dark fantasy filled with mystery, danger, and forbidden passion among immortals.", tgLink: "https://t.me/thisisvyper/21" },
-  { code: "VYPER-05", title: "ATHENA: MEDUSA LOVE ME ONCE MORE", sub: "MYTHOLOGY // GL", img: "Photos/ATHENA MEDUSA LOVE.png", desc: "Mythology reimagined with high-contrast visual aesthetics and moving romance.", tgLink: "https://t.me/thisisvyper/23" },
-  { code: "VYPER-06", title: "CHAINED TOGETHER", sub: "THRILLER // PASSION", img: "Photos/CHAINED TOGETHER.png", desc: "Bound together by circumstance until an undeniable connection takes over.", tgLink: "https://t.me/thisisvyper/233" },
-  { code: "VYPER-07", title: "SEAL OF SIN: THE ANGEL'S FORBIDDEN", sub: "ANGELS & DEMONS", img: "Photos/SEAL OF SIN.png", desc: "An angel and demon encounter leaving marks of intense devotion and transgression.", tgLink: "https://t.me/thisisvyper/262" },
-  { code: "VYPER-08", title: "THE GODMOTHER'S DEADLY REVENGE", sub: "SYNDICATE // LUXURY", img: "Photos/GODMOTHER'S REVENGE.png", desc: "Unforgiving justice and absolute retribution within a luxury syndicate world.", tgLink: "https://t.me/thisisvyper/359" },
-  { code: "VYPER-09", title: "MARKED BY THE ALPHA QUEEN I SWORE TO KILL", sub: "ABO // DOMINION", img: "Photos/MARKED BY THE ALPHA QUEEN.png", desc: "Exhibiting the absolute dominion of the Alpha Queen and predestined bonds.", tgLink: "https://t.me/thisisvyper/17" },
-  { code: "VYPER-10", title: "SOLD TO THE ICY DRAGON QUEEN", sub: "FANTASY // REALM", img: "Photos/SOLD TO THE ICY DRAGON.png", desc: "A frozen realm ruled by ice, thawed only by unexpected destiny.", tgLink: "https://t.me/thisisvyper/201" },
-  { code: "VYPER-11", title: "LACE ME UP, MY QUEEN", sub: "DARK LUXURY // GL", img: "Photos/LACE ME UP, MY QUEEN.png", desc: "A meticulously styled dark luxury narrative focusing on visual elegance.", tgLink: "https://t.me/thisisvyper/112" },
-  { code: "VYPER-12", title: "REIGN ME IN, MY QUEEN", sub: "VERTICAL // SERIES", img: "Photos/REIGN ME IN, MY QUEEN.png", desc: "Short drama packed with heavy emotional resonance and commanding aura.", tgLink: "https://t.me/thisisvyper/104" },
-  { code: "VYPER-13", title: "UNBLINDED: MY GIRLFRIEND AND I SLAY ALL", sub: "ACTION // THRILLER", img: "Photos/UNBLINDED MY GIRLFRIEND.png", desc: "Slaying the darkness together with unwavering loyalty and fierce action.", tgLink: "https://t.me/thisisvyper/52" },
-  { code: "VYPER-14", title: "MY BLOOD ELF WIFE & OUR MOON BLOOD DAUGHTER", sub: "FANTASY // EPIC", img: "Photos/MY BLOOD ELF WIFE.png", desc: "An epic fantasy journey bridging two worlds and moonblood bloodlines.", tgLink: "https://t.me/thisisvyper" },
-  { code: "VYPER-15", title: "THE EMPRESS'S SECRET ROSE", sub: "PALACE // INTRIGUE", img: "Photos/THE EMPRESS SECRET ROSE.png", desc: "Palace intrigue, hidden motives, and a delicate blooming romance.", tgLink: "https://t.me/thisisvyper/185" }
+  { code: "VYPER-01", title: "GUARDED BY A QUEEN", sub: "ROYALTY // DARK FANTASY", img3d: "Photos/1.png", imgModal: "Photos/GUARDED BY A QUEEN.png", desc: "A powerful tale of loyalty, power, and protection deep within the dark queen's realm.", tgLink: "https://t.me/thisisvyper/122" },
+  { code: "VYPER-02", title: "DEAR EX, CALL ME AUNTIE", sub: "ROMANCE // DRAMA", img3d: "Photos/2.png", imgModal: "Photos/DEAR EX, CALL ME AUNTIE.png", desc: "Intense emotional tension bridging the gap between past heartbreak and the present.", tgLink: "https://t.me/thisisvyper/329" },
+  { code: "VYPER-03", title: "RIDE ME, MY MENTOR", sub: "EXCLUSIVE // TENSION", img3d: "Photos/3.png", imgModal: "Photos/RIDE ME, MY MENTOR.png", desc: "An exclusive series exploring power dynamics and deep emotional bonds.", tgLink: "https://t.me/thisisvyper/328" },
+  { code: "VYPER-04", title: "I KISSED A VAMPIRE QUEEN", sub: "SUPERNATURAL // GOTHIC", img3d: "Photos/4.png", imgModal: "Photos/I KISSED A VAMPIRE QUEEN.png", desc: "Dark fantasy filled with mystery, danger, and forbidden passion among immortals.", tgLink: "https://t.me/thisisvyper/21" },
+  { code: "VYPER-05", title: "ATHENA: MEDUSA LOVE ME ONCE MORE", sub: "MYTHOLOGY // GL", img3d: "Photos/5.png", imgModal: "Photos/ATHENA MEDUSA LOVE.png", desc: "Mythology reimagined with high-contrast visual aesthetics and moving romance.", tgLink: "https://t.me/thisisvyper/23" },
+  { code: "VYPER-06", title: "CHAINED TOGETHER", sub: "THRILLER // PASSION", img3d: "Photos/6.png", imgModal: "Photos/CHAINED TOGETHER.png", desc: "Bound together by circumstance until an undeniable connection takes over.", tgLink: "https://t.me/thisisvyper/233" },
+  { code: "VYPER-07", title: "SEAL OF SIN: THE ANGEL'S FORBIDDEN", sub: "ANGELS & DEMONS", img3d: "Photos/7.png", imgModal: "Photos/SEAL OF SIN.png", desc: "An angel and demon encounter leaving marks of intense devotion and transgression.", tgLink: "https://t.me/thisisvyper/262" },
+  { code: "VYPER-08", title: "THE GODMOTHER'S DEADLY REVENGE", sub: "SYNDICATE // LUXURY", img3d: "Photos/8.png", imgModal: "Photos/GODMOTHER'S REVENGE.png", desc: "Unforgiving justice and absolute retribution within a luxury syndicate world.", tgLink: "https://t.me/thisisvyper/359" },
+  { code: "VYPER-09", title: "MARKED BY THE ALPHA QUEEN I SWORE TO KILL", sub: "ABO // DOMINION", img3d: "Photos/9.png", imgModal: "Photos/MARKED BY THE ALPHA QUEEN.png", desc: "Exhibiting the absolute dominion of the Alpha Queen and predestined bonds.", tgLink: "https://t.me/thisisvyper/17" },
+  { code: "VYPER-10", title: "SOLD TO THE ICY DRAGON QUEEN", sub: "FANTASY // REALM", img3d: "Photos/10.png", imgModal: "Photos/SOLD TO THE ICY DRAGON.png", desc: "A frozen realm ruled by ice, thawed only by unexpected destiny.", tgLink: "https://t.me/thisisvyper/201" },
+  { code: "VYPER-11", title: "LACE ME UP, MY QUEEN", sub: "DARK LUXURY // GL", img3d: "Photos/11.png", imgModal: "Photos/LACE ME UP, MY QUEEN.png", desc: "A meticulously styled dark luxury narrative focusing on visual elegance.", tgLink: "https://t.me/thisisvyper/112" },
+  { code: "VYPER-12", title: "REIGN ME IN, MY QUEEN", sub: "VERTICAL // SERIES", img3d: "Photos/12.png", imgModal: "Photos/REIGN ME IN, MY QUEEN.png", desc: "Short drama packed with heavy emotional resonance and commanding aura.", tgLink: "https://t.me/thisisvyper/104" },
+  { code: "VYPER-13", title: "UNBLINDED: MY GIRLFRIEND AND I SLAY ALL", sub: "ACTION // THRILLER", img3d: "Photos/13.png", imgModal: "Photos/UNBLINDED MY GIRLFRIEND.png", desc: "Slaying the darkness together with unwavering loyalty and fierce action.", tgLink: "https://t.me/thisisvyper/52" },
+  { code: "VYPER-14", title: "MY BLOOD ELF WIFE & OUR MOON BLOOD DAUGHTER", sub: "FANTASY // EPIC", img3d: "Photos/14.png", imgModal: "Photos/MY BLOOD ELF WIFE.png", desc: "An epic fantasy journey bridging two worlds and moonblood bloodlines.", tgLink: "https://t.me/thisisvyper" },
+  { code: "VYPER-15", title: "THE EMPRESS'S SECRET ROSE", sub: "PALACE // INTRIGUE", img3d: "Photos/15.png", imgModal: "Photos/THE EMPRESS SECRET ROSE.png", desc: "Palace intrigue, hidden motives, and a delicate blooming romance.", tgLink: "https://t.me/thisisvyper/185" }
 ];
 
 // =========================================================
@@ -207,7 +207,8 @@ const plasticMat = new THREE.MeshStandardMaterial({ color: 0x141417, roughness: 
 const textureLoader = new THREE.TextureLoader(window.vyperLoadManager);
 
 archiveItems.forEach((item, index) => {
-  const coverTex = textureLoader.load(item.img);
+  // Load A4 Vertical image for the 3D carousel outside
+  const coverTex = textureLoader.load(item.img3d);
   coverTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   coverTex.colorSpace = THREE.SRGBColorSpace;
 
@@ -230,6 +231,7 @@ archiveItems.forEach((item, index) => {
     plasticMat
   ];
 
+  // A4 Vertical Portrait Geometry Box Dimensions
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(3.0, 4.24, 0.62), materials);
   mesh.userData = { index, item };
   tapeGroup.add(mesh);
@@ -330,6 +332,14 @@ if (nextTapeBtn) {
   });
 }
 
+const inspectActiveBtn = document.getElementById('inspectActiveBtn');
+if (inspectActiveBtn) {
+  inspectActiveBtn.addEventListener('click', () => {
+    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
+    openTapeModal(archiveItems[activeIdx], activeIdx);
+  });
+}
+
 // =========================================================
 // MODAL CONTROLLER & SCROLL LOCK
 // =========================================================
@@ -345,7 +355,8 @@ function openTapeModal(item, index) {
   document.getElementById('modalTgBtn').href = item.tgLink;
 
   if (modalPosterImg) {
-    modalPosterImg.src = item.img;
+    // Load 16:9 Landscape image for the modal inside
+    modalPosterImg.src = item.imgModal;
   }
 
   previewModal.classList.add('active');
