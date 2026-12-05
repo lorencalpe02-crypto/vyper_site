@@ -1,5 +1,5 @@
 // =========================================================
-// 0. PRELOADER WITH THREE.JS LOADING MANAGER & AGE GATE
+// 0. PRELOADER WITH AUDIO WAVE ANIMATION & AGE GATE
 // =========================================================
 window.addEventListener('DOMContentLoaded', () => {
   const preloader = document.getElementById('preloader');
@@ -11,8 +11,8 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function resizeCanvas() {
     if (!canvas) return;
-    canvas.width = window.innerWidth > 768 ? 600 : 320;
-    canvas.height = window.innerHeight > 768 ? 260 : 180;
+    canvas.width = window.innerWidth > 768 ? 450 : 280;
+    canvas.height = window.innerHeight > 768 ? 200 : 140;
   }
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
@@ -20,29 +20,34 @@ window.addEventListener('DOMContentLoaded', () => {
   let animFrameId;
   let waveOffset = 0;
 
-  function drawVyperSlither() {
+  // Ang tamang audio wave / equalizer animation mula sa dating design
+  function drawVyperWave() {
     if (!ctx || !canvas) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    waveOffset += 0.04;
+    waveOffset += 0.05;
+    const barsCount = 38;
+    const barWidth = 4;
+    const gap = 4;
+    const totalWidth = barsCount * (barWidth + gap);
+    let startX = (canvas.width - totalWidth) / 2;
     const centerY = canvas.height / 2;
-    const segments = 24;
-    const spacing = canvas.width / segments;
 
-    for (let i = 0; i < segments; i++) {
-      const x = i * spacing + (canvas.width * 0.1);
-      const y = centerY + Math.sin(waveOffset + i * 0.3) * 35 + Math.cos(waveOffset * 0.5 + i * 0.15) * 15;
-      const heightFactor = 45 + Math.sin(i * 0.4) * 15;
+    for (let i = 0; i < barsCount; i++) {
+      const x = startX + i * (barWidth + gap);
+      // Pormang pabilog/pababa sa gitna (curved wave)
+      const distFromCenter = Math.abs(i - barsCount / 2) / (barsCount / 2);
+      const heightFactor = Math.sin(waveOffset + i * 0.25) * 22 + (38 * (1 - distFromCenter * 0.6));
+      
+      const y = centerY - heightFactor / 2;
 
-      ctx.fillStyle = "#8c7a5b";
-      for (let sy = -heightFactor; sy < heightFactor; sy += 6) {
-        ctx.fillRect(x, y + sy, 4, 3);
-      }
+      ctx.fillStyle = "#d4af37"; // Gold accent color para sa audio bars
+      ctx.fillRect(x, y, barWidth, Math.max(8, heightFactor));
     }
 
-    animFrameId = requestAnimationFrame(drawVyperSlither);
+    animFrameId = requestAnimationFrame(drawVyperWave);
   }
-  drawVyperSlither();
+  drawVyperWave();
 
   window.vyperLoadManager = new THREE.LoadingManager();
   
@@ -174,7 +179,7 @@ const archiveItems = [
 ];
 
 // =========================================================
-// 3. STUDIO DIALECT CYLINDRICAL 3D STAGE
+// 3. STUDIO DIALECT MULTI-TIERED CYLINDRICAL 3D STAGE
 // =========================================================
 const container = document.getElementById('webgl-container');
 const scene = new THREE.Scene();
@@ -197,41 +202,45 @@ const rimLight = new THREE.DirectionalLight(0xd4af37, 0.6);
 rimLight.position.set(6, -3, 6);
 scene.add(rimLight);
 
-const tapeGroup = new THREE.Group();
-scene.add(tapeGroup);
+const multiTierGroup = new THREE.Group();
+scene.add(multiTierGroup);
 
 const tapeMeshes = [];
 const plasticMat = new THREE.MeshStandardMaterial({ color: 0x141417, roughness: 0.45, metalness: 0.25 });
 const textureLoader = new THREE.TextureLoader(window.vyperLoadManager);
 
-archiveItems.forEach((item, index) => {
-  const coverTex = textureLoader.load(item.img3d);
-  coverTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  coverTex.colorSpace = THREE.SRGBColorSpace;
+const rowOffsets = [2.6, 0, -2.6];
 
-  const spineCanvas = document.createElement('canvas');
-  spineCanvas.width = 128; spineCanvas.height = 768;
-  const sCtx = spineCanvas.getContext('2d');
-  sCtx.fillStyle = "#121215"; sCtx.fillRect(0, 0, 128, 768);
-  sCtx.save();
-  sCtx.translate(64, 384); sCtx.rotate(-Math.PI / 2);
-  sCtx.fillStyle = "#d4af37"; sCtx.font = "bold 24px monospace"; sCtx.textAlign = "center";
-  sCtx.fillText(`${item.code} // ${item.title}`, 0, 8);
-  sCtx.restore();
-  const spineTex = new THREE.CanvasTexture(spineCanvas);
+rowOffsets.forEach((yOffset, rowIndex) => {
+  archiveItems.forEach((item, index) => {
+    const coverTex = textureLoader.load(item.img3d);
+    coverTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    coverTex.colorSpace = THREE.SRGBColorSpace;
 
-  const materials = [
-    new THREE.MeshStandardMaterial({ map: spineTex, roughness: 0.5, metalness: 0.15 }),
-    new THREE.MeshStandardMaterial({ map: spineTex, roughness: 0.5, metalness: 0.15 }),
-    plasticMat, plasticMat,
-    new THREE.MeshStandardMaterial({ map: coverTex, roughness: 0.35, metalness: 0.05 }),
-    plasticMat
-  ];
+    const spineCanvas = document.createElement('canvas');
+    spineCanvas.width = 128; spineCanvas.height = 768;
+    const sCtx = spineCanvas.getContext('2d');
+    sCtx.fillStyle = "#121215"; sCtx.fillRect(0, 0, 128, 768);
+    sCtx.save();
+    sCtx.translate(64, 384); sCtx.rotate(-Math.PI / 2);
+    sCtx.fillStyle = "#d4af37"; sCtx.font = "bold 24px monospace"; sCtx.textAlign = "center";
+    sCtx.fillText(`${item.code} // ${item.title}`, 0, 8);
+    sCtx.restore();
+    const spineTex = new THREE.CanvasTexture(spineCanvas);
 
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(3.0, 4.24, 0.62), materials);
-  mesh.userData = { index, item };
-  tapeGroup.add(mesh);
-  tapeMeshes.push(mesh);
+    const materials = [
+      new THREE.MeshStandardMaterial({ map: spineTex, roughness: 0.5, metalness: 0.15 }),
+      new THREE.MeshStandardMaterial({ map: spineTex, roughness: 0.5, metalness: 0.15 }),
+      plasticMat, plasticMat,
+      new THREE.MeshStandardMaterial({ map: coverTex, roughness: 0.35, metalness: 0.05 }),
+      plasticMat
+    ];
+
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.4, 0.5), materials);
+    mesh.userData = { index, item, rowIndex, yOffset };
+    multiTierGroup.add(mesh);
+    tapeMeshes.push(mesh);
+  });
 });
 
 let targetIndex = 0;
@@ -243,8 +252,7 @@ let dragDistance = 0;
 let mouseX = 0, mouseY = 0;
 
 let isHolding = false;
-let autoPlaySpeed = 0.0035; 
-let autoDirection = 1; 
+let autoPlaySpeed = 0.003; 
 
 window.addEventListener('mousemove', (e) => {
   mouseX = (e.clientX / window.innerWidth) * 2 - 1;
@@ -259,8 +267,7 @@ window.addEventListener('mousemove', (e) => {
   if (isDragging) {
     const deltaX = e.clientX - dragStartX;
     dragDistance = Math.abs(deltaX);
-    targetIndex = dragStartIndex - deltaX * 0.0065;
-    targetIndex = (targetIndex + archiveItems.length) % archiveItems.length;
+    targetIndex = dragStartIndex - deltaX * 0.0045;
   }
 });
 
@@ -301,7 +308,6 @@ window.addEventListener('mouseup', (e) => {
   if (isDragging) {
     isDragging = false;
     isHolding = false; 
-    targetIndex = Math.round(targetIndex);
     if (dragDistance < 6) {
       handleMeshClick(e.clientX, e.clientY);
     }
@@ -319,13 +325,10 @@ const featuredSection = document.getElementById('featuredSection');
 if (featuredSection) {
   featuredSection.addEventListener('wheel', (e) => {
     isHolding = true;
-    setTimeout(() => { isHolding = false; }, 2000);
+    setTimeout(() => { isHolding = false; }, 1500);
 
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-      e.preventDefault();
-      targetIndex += e.deltaX * 0.005;
-      targetIndex = (targetIndex + archiveItems.length) % archiveItems.length;
-    }
+    e.preventDefault();
+    targetIndex += e.deltaY * 0.0015;
   }, { passive: false });
 }
 
@@ -334,13 +337,13 @@ const prevTapeBtn = document.getElementById('prevTapeBtn');
 const mobilePrevBtn = document.getElementById('mobilePrevBtn');
 if (prevTapeBtn) {
   prevTapeBtn.addEventListener('click', () => { 
-    isHolding = true; setTimeout(() => { isHolding = false; }, 2000);
-    targetIndex = (targetIndex - 1 + archiveItems.length) % archiveItems.length; 
+    isHolding = true; setTimeout(() => { isHolding = false; }, 1500);
+    targetIndex -= 1; 
   });
 }
 if (mobilePrevBtn) {
   mobilePrevBtn.addEventListener('click', () => { 
-    targetIndex = (targetIndex - 1 + archiveItems.length) % archiveItems.length; 
+    targetIndex -= 1; 
   });
 }
 
@@ -348,13 +351,13 @@ const nextTapeBtn = document.getElementById('nextTapeBtn');
 const mobileNextBtn = document.getElementById('mobileNextBtn');
 if (nextTapeBtn) {
   nextTapeBtn.addEventListener('click', () => { 
-    isHolding = true; setTimeout(() => { isHolding = false; }, 2000);
-    targetIndex = (targetIndex + 1) % archiveItems.length; 
+    isHolding = true; setTimeout(() => { isHolding = false; }, 1500);
+    targetIndex += 1; 
   });
 }
 if (mobileNextBtn) {
   mobileNextBtn.addEventListener('click', () => { 
-    targetIndex = (targetIndex + 1) % archiveItems.length; 
+    targetIndex += 1; 
   });
 }
 
@@ -398,16 +401,9 @@ function openTapeModal(item, index) {
 }
 
 function closeTapeModal() {
-  const currentScrollY = window.scrollY || window.pageYOffset;
-  
   previewModal.classList.remove('active');
   document.body.classList.remove('modal-open'); 
   isHolding = false;
-
-  window.scrollTo({
-    top: currentScrollY,
-    behavior: 'instant'
-  });
 }
 
 const closeModalBtn = document.getElementById('closeModal');
@@ -425,23 +421,13 @@ if (previewModal) {
       closeTapeModal();
     }
   });
-
-  previewModal.addEventListener('touchend', (e) => {
-    if (e.target === previewModal) {
-      e.preventDefault();
-      closeTapeModal();
-    }
-  }, { passive: false });
 }
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' || e.keyCode === 27) {
-    const previewModal = document.getElementById('previewModal');
     if (previewModal && previewModal.classList.contains('active')) {
       e.preventDefault();
-      const scrollY = window.scrollY;
       closeTapeModal();
-      window.scrollTo({ top: scrollY, behavior: 'instant' });
     }
   }
 });
@@ -451,24 +437,25 @@ function animate() {
   requestAnimationFrame(animate);
 
   if (!isHolding && previewModal && !previewModal.classList.contains('active')) {
-    targetIndex += autoPlaySpeed * autoDirection;
-    if (targetIndex >= archiveItems.length) targetIndex = 0;
-    if (targetIndex < 0) targetIndex = archiveItems.length - 0.001;
+    targetIndex += autoPlaySpeed;
   }
 
-  // Studio Dialect Cylindrical Ring Layout Math & Butter-smooth easing
-  currentIndex += (targetIndex - currentIndex) * 0.07;
+  currentIndex += (targetIndex - currentIndex) * 0.08;
 
   camera.position.x += (mouseX * 0.6 - camera.position.x) * 0.05;
   camera.position.y += (0.2 + mouseY * 0.3 - camera.position.y) * 0.05;
   camera.lookAt(0, -0.15, 0);
 
-  const cylinderRadius = 11.5;
+  const cylinderRadius = 12.0;
   const totalItems = archiveItems.length;
   const angleStep = (Math.PI * 2) / totalItems;
 
-  tapeMeshes.forEach((mesh, i) => {
-    let offset = i - currentIndex;
+  tapeMeshes.forEach((mesh) => {
+    const i = mesh.userData.index;
+    const rowIndex = mesh.userData.rowIndex;
+    
+    const rowPhaseShift = rowIndex * 0.4;
+    let offset = i - currentIndex + rowPhaseShift;
     
     while (offset < -totalItems / 2) offset += totalItems;
     while (offset > totalItems / 2) offset -= totalItems;
@@ -476,23 +463,24 @@ function animate() {
     const angle = offset * angleStep;
 
     mesh.position.x = Math.sin(angle) * cylinderRadius;
-    mesh.position.z = (Math.cos(angle) - 1) * (cylinderRadius * 0.5);
-    mesh.position.y = 0.35 + Math.sin(angle) * 0.15;
+    mesh.position.z = (Math.cos(angle) - 1) * (cylinderRadius * 0.45);
+    mesh.position.y = mesh.userData.yOffset + Math.sin(angle) * 0.2;
     
     const centerFactor = Math.max(0, 1 - Math.abs(offset));
 
-    mesh.rotation.y = -angle + (Math.abs(offset) < 0.5 ? mouseX * 0.12 : 0);
-    mesh.rotation.x = Math.abs(offset) < 0.5 ? -mouseY * 0.06 : 0.02;
-    mesh.rotation.z = -offset * 0.02;
+    mesh.rotation.y = -angle + (Math.abs(offset) < 0.5 ? mouseX * 0.1 : 0);
+    mesh.rotation.x = Math.abs(offset) < 0.5 ? -mouseY * 0.05 : 0.02;
+    mesh.rotation.z = -offset * 0.015;
 
-    const scaleVal = 0.82 + centerFactor * 0.18;
+    const scaleVal = (rowIndex === 1 ? 0.95 : 0.75) + centerFactor * 0.15;
     mesh.scale.set(scaleVal, scaleVal, scaleVal);
   });
 
   const activeIdx = Math.round((currentIndex % totalItems + totalItems) % totalItems);
-  if (activeIdx !== lastActiveIdx) {
-    lastActiveIdx = activeIdx;
-    const item = archiveItems[activeIdx];
+  const normalizedActiveIdx = (activeIdx % totalItems + totalItems) % totalItems;
+  if (normalizedActiveIdx !== lastActiveIdx) {
+    lastActiveIdx = normalizedActiveIdx;
+    const item = archiveItems[normalizedActiveIdx];
     document.getElementById('activeTapeCode').textContent = item.code;
     document.getElementById('activeTapeTitle').textContent = item.title;
     document.getElementById('activeTapeDesc').textContent = item.desc;
@@ -606,32 +594,4 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 800);
     });
   }
-});
-
-// =========================================================
-// AGE VERIFICATION GATE CONTROLS
-// =========================================================
-window.addEventListener('DOMContentLoaded', () => {
-  const bodyEl = document.body;
-  bodyEl.classList.add('modal-open');
-
-  const buttons = document.querySelectorAll('#accessGateModal button, .age-gate-btn, .btn-yes, .btn-no');
-  
-  buttons.forEach(btn => {
-    const text = btn.textContent.trim().toUpperCase();
-    
-    if (text === 'YES') {
-      btn.addEventListener('click', () => {
-        const gateModal = document.getElementById('accessGateModal');
-        if (gateModal) {
-          gateModal.classList.remove('active', 'opened');
-        }
-        bodyEl.classList.remove('modal-open');
-      });
-    } else if (text === 'NO') {
-      btn.addEventListener('click', () => {
-        window.location.replace("about:blank");
-      });
-    }
-  });
 });
