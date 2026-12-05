@@ -76,6 +76,7 @@ window.addEventListener('DOMContentLoaded', () => {
     proceedAfterLoad();
   };
 
+  // Fallback timer na pilit mag-a-unlock para hindi maipit kahit may mabagal na asset
   let currentProg = 0;
   const fallbackTimer = setInterval(() => {
     currentProg += 4;
@@ -275,45 +276,28 @@ if (container) {
   });
 }
 
-// Eksaktong Raycasting click handler para sa tamang cover mapping
-const raycaster = new THREE.Raycaster();
-const mouseVec = new THREE.Vector2();
-
-function handleMeshClick(clientX, clientY) {
-  mouseVec.x = (clientX / window.innerWidth) * 2 - 1;
-  mouseVec.y = -(clientY / window.innerHeight) * 2 + 1;
-  raycaster.setFromCamera(mouseVec, camera);
-  const intersects = raycaster.intersectObjects(tapeMeshes);
-  
-  if (intersects.length > 0) {
-    const hit = intersects[0].object;
-    const idx = hit.userData.index;
-    const roundedCurrent = Math.round(currentIndex);
-    
-    if (idx === roundedCurrent) {
-      openTapeModal(hit.userData.item, idx);
-    } else {
-      targetIndex = idx;
-    }
-  }
-}
-
 window.addEventListener('mouseup', (e) => {
   if (isDragging) {
     isDragging = false;
     isHolding = false; 
     targetIndex = Math.round(targetIndex);
     if (dragDistance < 6) {
-      handleMeshClick(e.clientX, e.clientY);
+      mouseVec.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseVec.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouseVec, camera);
+      const intersects = raycaster.intersectObjects(tapeMeshes);
+      if (intersects.length > 0) {
+        const hit = intersects[0].object;
+        const idx = hit.userData.index;
+        if (idx === Math.round(currentIndex)) {
+          openTapeModal(hit.userData.item, idx);
+        } else {
+          targetIndex = idx;
+        }
+      }
     }
   }
 });
-
-if (container) {
-  container.addEventListener('click', (e) => {
-    handleMeshClick(e.clientX, e.clientY);
-  });
-}
 
 const featuredSection = document.getElementById('featuredSection');
 
@@ -330,7 +314,7 @@ if (featuredSection) {
   }, { passive: false });
 }
 
-// Navigation Controls (Desktop & Mobile)
+// Navigation Buttons (Desktop & Mobile Connectors)
 const prevTapeBtn = document.getElementById('prevTapeBtn');
 const mobilePrevBtn = document.getElementById('mobilePrevBtn');
 if (prevTapeBtn) {
@@ -445,6 +429,9 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+const raycaster = new THREE.Raycaster();
+const mouseVec = new THREE.Vector2();
+
 let lastActiveIdx = -1;
 function animate() {
   requestAnimationFrame(animate);
@@ -461,8 +448,7 @@ function animate() {
     }
   }
 
-  // Smooth interpolation na may snapping easing
-  currentIndex += (targetIndex - currentIndex) * 0.08;
+  currentIndex += (targetIndex - currentIndex) * 0.05;
 
   camera.position.x += (mouseX * 0.65 - camera.position.x) * 0.05;
   camera.position.y += (0.2 + mouseY * 0.35 - camera.position.y) * 0.05;

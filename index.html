@@ -9,7 +9,7 @@
 </head>
 <body>
 
-  <!-- PRELOADER (SON DAVEN VERTICAL SCANLINE VYPER) -->
+  <!-- PRELOADER -->
   <div class="preloader" id="preloader">
     <div class="sd-loader-top">
       <div class="sd-icon-bars">
@@ -37,7 +37,7 @@
     </div>
   </div>
 
-  <!-- CINEMATIC AGE GATE OVERLAY (STARTUP ONLY) -->
+  <!-- CINEMATIC AGE GATE OVERLAY -->
   <div class="access-gate-overlay" id="accessGateModal">
     <div class="gate-parallax-bg" id="gateParallaxBg"></div>
     <div class="gate-content">
@@ -55,7 +55,6 @@
     </div>
   </div>
 
-  <!-- Custom Cursor & CRT Bezel Frame -->
   <div class="custom-cursor" id="cursor"></div>
   <div class="crt-bezel-frame"></div>
 
@@ -75,9 +74,7 @@
     </nav>
   </header>
 
-  <!-- =========================================================
-       SECTION 1: HOME PAGE
-  ========================================================== -->
+  <!-- SECTION 1: HOME PAGE -->
   <section id="homeSection" class="scroll-section home-hero-section">
     <canvas id="starfieldCanvas" class="starfield-canvas"></canvas>
 
@@ -105,9 +102,7 @@
     </div>
   </section>
 
-  <!-- =========================================================
-       SECTION 2: FEATURED 3D WEBGL VAULT
-  ========================================================== -->
+  <!-- SECTION 2: FEATURED 3D WEBGL VAULT -->
   <section id="featuredSection" class="scroll-section featured-section">
     <div id="webgl-container"></div>
 
@@ -116,9 +111,18 @@
         <div class="tape-code" id="activeTapeCode">VYPER-01</div>
         <h2 class="tape-title" id="activeTapeTitle">GUARDED BY A QUEEN</h2>
         <p class="tape-tagline" id="activeTapeDesc">CURATED TO DELIVER CINEMATIC GL STORIES, DARK LUXURY AESTHETICS, AND EXCLUSIVE VERTICAL DRAMAS.</p>
-        <div class="tape-meta-row">
+        
+        <!-- Desktop Meta Row -->
+        <div class="tape-meta-row desktop-inspect-row">
           <span id="activeTapeGenre">DARK FANTASY // ROYALTY</span>
           <button class="inspect-tape-btn" id="inspectActiveBtn">[ INSPECT TAPE &nearr; ]</button>
+        </div>
+
+        <!-- Mobile Controls Row: PREV (Left), INSPECT (Center), NEXT (Right) -->
+        <div class="mobile-inspect-controls">
+          <button class="wheel-ctrl-btn mobile-btn" id="mobilePrevBtn">&larr; PREV</button>
+          <button class="inspect-tape-btn mobile-inspect-btn" id="mobileInspectBtn">[ INSPECT &nearr; ]</button>
+          <button class="wheel-ctrl-btn mobile-btn" id="mobileNextBtn">NEXT &rarr;</button>
         </div>
       </div>
 
@@ -140,9 +144,7 @@
     </div>
   </section>
 
-  <!-- =========================================================
-       SECTION 3: COMMUNITY PAGE
-  ========================================================== -->
+  <!-- SECTION 3: COMMUNITY PAGE -->
   <section id="communitySection" class="scroll-section community-section">
     <div class="section-inner-comm">
       <div class="comm-layout-grid">
@@ -201,10 +203,9 @@
     </div>
   </section>
 
-  <!-- PREVIEW MODAL (SPLIT-SCREEN DARK LUXURY LAYOUT) -->
+  <!-- PREVIEW MODAL -->
   <div class="preview-modal" id="previewModal">
     <div class="modal-container-split">
-      <!-- Left Sidebar Panel -->
       <div class="modal-sidebar-panel">
         <div class="sidebar-top-bar">
           <button class="modal-close-x" id="closeModal">&times; ESC</button>
@@ -229,7 +230,6 @@
         </div>
       </div>
 
-      <!-- Right Full-Bleed Media Panel -->
       <div class="modal-media-panel">
         <div class="media-fade-overlay"></div>
         <img id="modalPosterImg" src="" alt="Series Cover" class="modal-hero-bg">

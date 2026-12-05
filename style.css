@@ -704,3 +704,56 @@ body.modal-open {
   .modal-container-split { grid-template-columns: 1fr; width: 95vw; height: 85vh; }
   .modal-media-panel { display: none; }
 }
+
+/* Mobile Controls Row (Prev - Inspect - Next) */
+.mobile-inspect-controls {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .desktop-inspect-row {
+    display: none;
+  }
+  
+  .hud-bottom-bar .hud-bottom-center {
+    display: none;
+  }
+
+  .vhs-telemetry-hud {
+    left: 15px;
+    right: 15px;
+    bottom: 15px;
+  }
+
+  .telemetry-center {
+    max-width: 100%;
+    padding: 0 5px;
+  }
+
+  .mobile-inspect-controls {
+    display: flex;
+  }
+
+  .mobile-btn, .mobile-inspect-btn {
+    padding: 6px 12px;
+    font-size: 0.62rem;
+    letter-spacing: 1px;
+  }
+  
+  .mobile-inspect-btn {
+    background: rgba(212, 175, 55, 0.15);
+    border: 1px solid var(--gold-primary);
+    color: var(--gold-primary);
+    cursor: pointer;
+  }
+
+  #featuredSection {
+    overflow: hidden;
+    position: relative;
+  }
+}
