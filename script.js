@@ -44,7 +44,6 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   drawVyperSlither();
 
-  // Three.js Loading Manager para sa mga Featured Images
   window.vyperLoadManager = new THREE.LoadingManager();
   
   let isLoadedTriggered = false;
@@ -154,7 +153,7 @@ function initStarfield() {
 }
 
 // =========================================================
-// 2. 15 FEATURED SERIES DATA (DUAL ASSET STRATEGY: img3d vs imgModal)
+// 2. 15 FEATURED SERIES DATA (DUAL ASSET STRATEGY)
 // =========================================================
 const archiveItems = [
   { code: "VYPER-01", title: "GUARDED BY A QUEEN", sub: "ROYALTY // DARK FANTASY", img3d: "Photos/1.png", imgModal: "Photos/GUARDED BY A QUEEN.png", desc: "A powerful tale of loyalty, power, and protection deep within the dark queen's realm.", tgLink: "https://t.me/thisisvyper/122" },
@@ -175,7 +174,7 @@ const archiveItems = [
 ];
 
 // =========================================================
-// 3. THREE.JS 3D ARC STAGE
+// 3. STUDIO DIALECT CYLINdrICAL 3D STAGE
 // =========================================================
 const container = document.getElementById('webgl-container');
 const scene = new THREE.Scene();
@@ -261,7 +260,7 @@ window.addEventListener('mousemove', (e) => {
     const deltaX = e.clientX - dragStartX;
     dragDistance = Math.abs(deltaX);
     targetIndex = dragStartIndex - deltaX * 0.0065;
-    targetIndex = Math.max(0, Math.min(archiveItems.length - 1, targetIndex));
+    targetIndex = (targetIndex + archiveItems.length) % archiveItems.length;
   }
 });
 
@@ -275,7 +274,6 @@ if (container) {
   });
 }
 
-// Eksaktong Raycasting click handler para sa tamang cover mapping
 const raycaster = new THREE.Raycaster();
 const mouseVec = new THREE.Vector2();
 
@@ -288,7 +286,8 @@ function handleMeshClick(clientX, clientY) {
   if (intersects.length > 0) {
     const hit = intersects[0].object;
     const idx = hit.userData.index;
-    const roundedCurrent = Math.round(currentIndex);
+    const totalItems = archiveItems.length;
+    const roundedCurrent = Math.round((currentIndex % totalItems + totalItems) % totalItems);
     
     if (idx === roundedCurrent) {
       openTapeModal(hit.userData.item, idx);
@@ -325,23 +324,23 @@ if (featuredSection) {
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
       e.preventDefault();
       targetIndex += e.deltaX * 0.005;
-      targetIndex = Math.max(0, Math.min(archiveItems.length - 1, targetIndex));
+      targetIndex = (targetIndex + archiveItems.length) % archiveItems.length;
     }
   }, { passive: false });
 }
 
-// Navigation Controls (Desktop & Mobile)
+// Navigation Controls
 const prevTapeBtn = document.getElementById('prevTapeBtn');
 const mobilePrevBtn = document.getElementById('mobilePrevBtn');
 if (prevTapeBtn) {
   prevTapeBtn.addEventListener('click', () => { 
     isHolding = true; setTimeout(() => { isHolding = false; }, 2000);
-    targetIndex = Math.max(0, Math.round(targetIndex) - 1); 
+    targetIndex = (targetIndex - 1 + archiveItems.length) % archiveItems.length; 
   });
 }
 if (mobilePrevBtn) {
   mobilePrevBtn.addEventListener('click', () => { 
-    targetIndex = Math.max(0, Math.round(targetIndex) - 1); 
+    targetIndex = (targetIndex - 1 + archiveItems.length) % archiveItems.length; 
   });
 }
 
@@ -350,12 +349,12 @@ const mobileNextBtn = document.getElementById('mobileNextBtn');
 if (nextTapeBtn) {
   nextTapeBtn.addEventListener('click', () => { 
     isHolding = true; setTimeout(() => { isHolding = false; }, 2000);
-    targetIndex = Math.min(archiveItems.length - 1, Math.round(targetIndex) + 1); 
+    targetIndex = (targetIndex + 1) % archiveItems.length; 
   });
 }
 if (mobileNextBtn) {
   mobileNextBtn.addEventListener('click', () => { 
-    targetIndex = Math.min(archiveItems.length - 1, Math.round(targetIndex) + 1); 
+    targetIndex = (targetIndex + 1) % archiveItems.length; 
   });
 }
 
@@ -363,13 +362,15 @@ const inspectActiveBtn = document.getElementById('inspectActiveBtn');
 const mobileInspectBtn = document.getElementById('mobileInspectBtn');
 if (inspectActiveBtn) {
   inspectActiveBtn.addEventListener('click', () => {
-    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
+    const totalItems = archiveItems.length;
+    const activeIdx = Math.round((currentIndex % totalItems + totalItems) % totalItems);
     openTapeModal(archiveItems[activeIdx], activeIdx);
   });
 }
 if (mobileInspectBtn) {
   mobileInspectBtn.addEventListener('click', () => {
-    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
+    const totalItems = archiveItems.length;
+    const activeIdx = Math.round((currentIndex % totalItems + totalItems) % totalItems);
     openTapeModal(archiveItems[activeIdx], activeIdx);
   });
 }
@@ -451,40 +452,44 @@ function animate() {
 
   if (!isHolding && previewModal && !previewModal.classList.contains('active')) {
     targetIndex += autoPlaySpeed * autoDirection;
-    if (targetIndex >= archiveItems.length - 1) {
-      targetIndex = archiveItems.length - 1;
-      autoDirection = -1; 
-    } 
-    else if (targetIndex <= 0) {
-      targetIndex = 0;
-      autoDirection = 1; 
-    }
+    if (targetIndex >= archiveItems.length) targetIndex = 0;
+    if (targetIndex < 0) targetIndex = archiveItems.length - 0.001;
   }
 
-  // Smooth interpolation na may snapping easing
-  currentIndex += (targetIndex - currentIndex) * 0.08;
+  // Studio Dialect Cylindrical Ring Layout Math & Butter-smooth easing
+  currentIndex += (targetIndex - currentIndex) * 0.07;
 
-  camera.position.x += (mouseX * 0.65 - camera.position.x) * 0.05;
-  camera.position.y += (0.2 + mouseY * 0.35 - camera.position.y) * 0.05;
+  camera.position.x += (mouseX * 0.6 - camera.position.x) * 0.05;
+  camera.position.y += (0.2 + mouseY * 0.3 - camera.position.y) * 0.05;
   camera.lookAt(0, -0.15, 0);
 
-  const arcRadius = 11.5;
+  const cylinderRadius = 11.5;
+  const totalItems = archiveItems.length;
+  const angleStep = (Math.PI * 2) / totalItems;
+
   tapeMeshes.forEach((mesh, i) => {
-    const offset = i - currentIndex;
-    const angle = offset * 0.36;
-    mesh.position.x = Math.sin(angle) * arcRadius;
-    mesh.position.z = (Math.cos(angle) - 1) * arcRadius * 0.85;
-    mesh.position.y = -Math.pow(Math.abs(offset), 1.6) * 0.28 + 0.35;
+    let offset = i - currentIndex;
     
-    const baseRotationY = -angle * 1.15;
+    while (offset < -totalItems / 2) offset += totalItems;
+    while (offset > totalItems / 2) offset -= totalItems;
+
+    const angle = offset * angleStep;
+
+    mesh.position.x = Math.sin(angle) * cylinderRadius;
+    mesh.position.z = (Math.cos(angle) - 1) * (cylinderRadius * 0.5);
+    mesh.position.y = 0.35 + Math.sin(angle) * 0.15;
+    
     const centerFactor = Math.max(0, 1 - Math.abs(offset));
-    
-    mesh.rotation.y = baseRotationY * (1 - centerFactor * 0.3) + (i === Math.round(currentIndex) ? mouseX * 0.14 : 0);
-    mesh.rotation.x = i === Math.round(currentIndex) ? -mouseY * 0.08 : 0.04;
-    mesh.rotation.z = -offset * 0.03;
+
+    mesh.rotation.y = -angle + (Math.abs(offset) < 0.5 ? mouseX * 0.12 : 0);
+    mesh.rotation.x = Math.abs(offset) < 0.5 ? -mouseY * 0.06 : 0.02;
+    mesh.rotation.z = -offset * 0.02;
+
+    const scaleVal = 0.82 + centerFactor * 0.18;
+    mesh.scale.set(scaleVal, scaleVal, scaleVal);
   });
 
-  const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
+  const activeIdx = Math.round((currentIndex % totalItems + totalItems) % totalItems);
   if (activeIdx !== lastActiveIdx) {
     lastActiveIdx = activeIdx;
     const item = archiveItems[activeIdx];
@@ -505,7 +510,7 @@ window.addEventListener('resize', () => {
 });
 
 // =========================================================
-// 4. FULL-PAGE SECTION SCROLL SNAP (STRICT INDEX STEPPER)
+// 4. BUTTER-SMOOTH SECTION SCROLL STEPPER
 // =========================================================
 document.addEventListener("DOMContentLoaded", () => {
   const sections = document.querySelectorAll(".scroll-section");
@@ -522,7 +527,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
     });
-  }, { threshold: 0.5 });
+  }, { threshold: 0.4 });
 
   sections.forEach(sec => observer.observe(sec));
 
@@ -533,12 +538,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const gateModal = document.getElementById("accessGateModal");
     if (gateModal && gateModal.classList.contains("active") && !gateModal.classList.contains("fade-out")) return;
 
-    if (e.target.closest('#webgl-container')) {
+    if (e.target.closest('#webgl-container') || e.target.closest('.index-list')) {
       return; 
-    }
-
-    if (e.target.closest('.index-list')) {
-      return;
     }
 
     if (isScrolling) {
@@ -558,18 +559,19 @@ document.addEventListener("DOMContentLoaded", () => {
       currentIdx = nextIdx;
 
       sections[currentIdx].scrollIntoView({
-        behavior: "smooth"
+        behavior: "smooth",
+        block: "start"
       });
 
       setTimeout(() => {
         isScrolling = false;
-      }, 750);
+      }, 650);
     }
   }, { passive: false });
 });
 
 // =========================================================
-// 5. CINEMATIC STARTUP AGE GATE & MOUSE PARALLAX CONTROLLER
+// 5. CINEMATIC AGE GATE & MOUSE PARALLAX CONTROLLER
 // =========================================================
 document.addEventListener("DOMContentLoaded", () => {
   const gateModal = document.getElementById("accessGateModal");
@@ -607,7 +609,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // =========================================================
-// AGE VERIFICATION GATE CONTROLS (AUTO-ADDED)
+// AGE VERIFICATION GATE CONTROLS
 // =========================================================
 window.addEventListener('DOMContentLoaded', () => {
   const bodyEl = document.body;
