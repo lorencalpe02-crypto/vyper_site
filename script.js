@@ -1,5 +1,5 @@
 // =========================================================
-// 0. PRELOADER WITH THREE.JS LOADING MANAGER & AGE GATE
+// 0. PRELOADER WITH SAFE FALLBACK & AGE GATE
 // =========================================================
 window.addEventListener('DOMContentLoaded', () => {
   const preloader = document.getElementById('preloader');
@@ -7,7 +7,6 @@ window.addEventListener('DOMContentLoaded', () => {
   const gateModal = document.getElementById('accessGateModal');
   const bodyEl = document.body;
 
-  // Lock scroll habang nasa Preloader / Age Gate pa
   bodyEl.classList.add('modal-open');
 
   const canvas = document.getElementById('vyperSlitherCanvas');
@@ -48,7 +47,6 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   drawVyperSlither();
 
-  // Three.js Loading Manager
   window.vyperLoadManager = new THREE.LoadingManager();
   
   let isLoadedTriggered = false;
@@ -80,7 +78,6 @@ window.addEventListener('DOMContentLoaded', () => {
     proceedAfterLoad();
   };
 
-  // Safe fallback timer: Garantisadong aabot sa 100% at magbubukas kahit ma-delay ang assets
   let currentProg = 0;
   const fallbackTimer = setInterval(() => {
     currentProg += 15;
