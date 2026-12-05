@@ -660,6 +660,31 @@ body.modal-open {
    MOBILE RESPONSIVE ADAPTATION (Clean Top Media & Bottom Details)
 ========================================================== */
 @media (max-width: 900px) {
+  .top-nav-wrapper {
+    left: 20px;
+    right: 20px;
+  }
+
+  .scroll-section {
+    padding: 100px 20px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .home-hero-content {
+    max-width: 100%;
+    padding: 0 10px;
+  }
+
+  .hero-massive-title {
+    font-size: clamp(2.2rem, 8vw, 3.5rem);
+  }
+
+  .comm-layout-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
   .modal-container-split {
     flex-direction: column-reverse;
     overflow-y: auto;

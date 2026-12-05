@@ -207,7 +207,7 @@ const plasticMat = new THREE.MeshStandardMaterial({ color: 0x141417, roughness: 
 const textureLoader = new THREE.TextureLoader(window.vyperLoadManager);
 
 archiveItems.forEach((item, index) => {
-  // Load A4 Vertical image for the 3D carousel outside
+  // Gamitin ang A4 portrait image para sa 3D carousel sa labas
   const coverTex = textureLoader.load(item.img3d);
   coverTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   coverTex.colorSpace = THREE.SRGBColorSpace;
@@ -231,7 +231,7 @@ archiveItems.forEach((item, index) => {
     plasticMat
   ];
 
-  // A4 Vertical Portrait Geometry Box Dimensions
+  // A4 Vertical Portrait dimensions para sa 3D boxes sa labas
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(3.0, 4.24, 0.62), materials);
   mesh.userData = { index, item };
   tapeGroup.add(mesh);
@@ -250,42 +250,74 @@ let isHolding = false;
 let autoPlaySpeed = 0.0035; 
 let autoDirection = 1; 
 
+// Mouse & Touch Handlers
 window.addEventListener('mousemove', (e) => {
-  mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-  mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+  handleMove(e.clientX, e.clientY);
+});
+
+window.addEventListener('mouseup', (e) => {
+  handleEnd(e.clientX, e.clientY);
+});
+
+if (container) {
+  // Mouse Events
+  container.addEventListener('mousedown', (e) => {
+    handleStart(e.clientX);
+  });
+
+  // Touch Events para sa Mobile / Phones
+  container.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 0) {
+      handleStart(e.touches[0].clientX);
+    }
+  }, { passive: true });
+
+  container.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 0) {
+      handleMove(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  container.addEventListener('touchend', (e) => {
+    const touch = e.changedTouches[0] || {};
+    handleEnd(touch.clientX || 0, touch.clientY || 0);
+  });
+}
+
+function handleStart(clientX) {
+  isDragging = true;
+  isHolding = true; 
+  dragStartX = clientX;
+  dragStartIndex = targetIndex;
+  dragDistance = 0;
+}
+
+function handleMove(clientX, clientY) {
+  mouseX = (clientX / window.innerWidth) * 2 - 1;
+  mouseY = -(clientY / window.innerHeight) * 2 + 1;
 
   const cursor = document.getElementById('cursor');
-  if (cursor) { cursor.style.left = `${e.clientX}px`; cursor.style.top = `${e.clientY}px`; }
+  if (cursor) { cursor.style.left = `${clientX}px`; cursor.style.top = `${clientY}px`; }
 
   const coords = document.getElementById('hudCoords');
-  if (coords) coords.textContent = `X:${String(e.clientX).padStart(3, '0')} Y:${String(Math.round(e.clientY + window.scrollY)).padStart(3, '0')}`;
+  if (coords) coords.textContent = `X:${String(clientX).padStart(3, '0')} Y:${String(Math.round(clientY + window.scrollY)).padStart(3, '0')}`;
 
   if (isDragging) {
-    const deltaX = e.clientX - dragStartX;
+    const deltaX = clientX - dragStartX;
     dragDistance = Math.abs(deltaX);
     targetIndex = dragStartIndex - deltaX * 0.0065;
     targetIndex = Math.max(0, Math.min(archiveItems.length - 1, targetIndex));
   }
-});
-
-if (container) {
-  container.addEventListener('mousedown', (e) => {
-    isDragging = true;
-    isHolding = true; 
-    dragStartX = e.clientX;
-    dragStartIndex = targetIndex;
-    dragDistance = 0;
-  });
 }
 
-window.addEventListener('mouseup', (e) => {
+function handleEnd(clientX, clientY) {
   if (isDragging) {
     isDragging = false;
     isHolding = false; 
     targetIndex = Math.round(targetIndex);
-    if (dragDistance < 6) {
-      mouseVec.x = (e.clientX / window.innerWidth) * 2 - 1;
-      mouseVec.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    if (dragDistance < 6 && clientX && clientY) {
+      mouseVec.x = (clientX / window.innerWidth) * 2 - 1;
+      mouseVec.y = -(clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(mouseVec, camera);
       const intersects = raycaster.intersectObjects(tapeMeshes);
       if (intersects.length > 0) {
@@ -299,7 +331,7 @@ window.addEventListener('mouseup', (e) => {
       }
     }
   }
-});
+}
 
 const featuredSection = document.getElementById('featuredSection');
 
@@ -332,14 +364,6 @@ if (nextTapeBtn) {
   });
 }
 
-const inspectActiveBtn = document.getElementById('inspectActiveBtn');
-if (inspectActiveBtn) {
-  inspectActiveBtn.addEventListener('click', () => {
-    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
-    openTapeModal(archiveItems[activeIdx], activeIdx);
-  });
-}
-
 // =========================================================
 // MODAL CONTROLLER & SCROLL LOCK
 // =========================================================
@@ -355,7 +379,7 @@ function openTapeModal(item, index) {
   document.getElementById('modalTgBtn').href = item.tgLink;
 
   if (modalPosterImg) {
-    // Load 16:9 Landscape image for the modal inside
+    // Gamitin ang 16:9 landscape image para sa loob ng modal preview
     modalPosterImg.src = item.imgModal;
   }
 
@@ -581,10 +605,8 @@ document.addEventListener("DOMContentLoaded", () => {
 window.addEventListener('DOMContentLoaded', () => {
   const bodyEl = document.body;
   
-  // Sa simula, i-lock muna ang scroll habang lumilitaw ang preloader/gate
   bodyEl.classList.add('modal-open');
 
-  // Kunin ang mga buttons base sa kanilang text o class kung sakaling walang ID
   const buttons = document.querySelectorAll('#accessGateModal button, .age-gate-btn, .btn-yes, .btn-no');
   
   buttons.forEach(btn => {
@@ -596,12 +618,10 @@ window.addEventListener('DOMContentLoaded', () => {
         if (gateModal) {
           gateModal.classList.remove('active', 'opened');
         }
-        // Alisin ang scroll lock para makapag-scroll na sa homepage
         bodyEl.classList.remove('modal-open');
       });
     } else if (text === 'NO') {
       btn.addEventListener('click', () => {
-        // Auto exit papunta sa blangkong pahina o ibang site
         window.location.replace("about:blank");
       });
     }
