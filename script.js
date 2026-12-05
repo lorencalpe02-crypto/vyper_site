@@ -596,3 +596,39 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+// =========================================================
+// LIVE REAL-TIME CLOCK (PHT)
+// =========================================================
+function updateClock() {
+  const clockEl = document.getElementById('hudClock');
+  if (!clockEl) return;
+  
+  const now = new Date();
+  // Kumuha ng oras sa Philippine Time (PHT / UTC+8)
+  const options = { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+  const timeString = new Intl.DateTimeFormat('en-GB', options).format(now);
+  clockEl.textContent = `${timeString} PHT`;
+}
+
+const mobilePrevBtn = document.getElementById('mobilePrevBtn');
+if (mobilePrevBtn) {
+  mobilePrevBtn.addEventListener('click', () => { 
+    targetIndex = Math.max(0, Math.round(targetIndex) - 1); 
+  });
+}
+
+const mobileNextBtn = document.getElementById('mobileNextBtn');
+if (mobileNextBtn) {
+  mobileNextBtn.addEventListener('click', () => { 
+    targetIndex = Math.min(archiveItems.length - 1, Math.round(targetIndex) + 1); 
+  });
+}
+
+const mobileInspectBtn = document.getElementById('mobileInspectBtn');
+if (mobileInspectBtn) {
+  mobileInspectBtn.addEventListener('click', () => {
+    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
+    openTapeModal(archiveItems[activeIdx], activeIdx);
+  });
+}

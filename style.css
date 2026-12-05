@@ -659,57 +659,18 @@ body.modal-open {
 /* =========================================================
    MOBILE RESPONSIVE TAPE CONTROLS & HUD FIX
 ========================================================== */
+/* =========================================================
+   MOBILE RESPONSIVE CONTROLS (Magkakatabi ang Prev, Inspect, Next)
+========================================================== */
+.mobile-inspect-controls {
+  display: none;
+}
+
 @media (max-width: 900px) {
-  .vhs-telemetry-hud {
-    position: absolute;
-    bottom: 20px;
-    left: 15px;
-    right: 15px;
-    z-index: 10;
-    pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .telemetry-center {
-    width: 100%;
-    max-width: 100%;
-    background: rgba(11, 11, 13, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 16px;
-    pointer-events: auto;
-    backdrop-filter: blur(8px);
-    margin-bottom: 0;
-  }
-
-  .tape-code {
-    font-size: 0.6rem;
-    letter-spacing: 2px;
-    color: var(--gold-primary);
-    margin-bottom: 2px;
-  }
-
-  .tape-title {
-    font-size: 1.1rem;
-    font-weight: 700;
-    margin-bottom: 4px;
-    color: #fff;
-  }
-
-  .tape-tagline {
-    font-size: 0.62rem;
-    line-height: 1.4;
-    margin-bottom: 10px;
-    color: var(--text-muted);
-  }
-
-  /* Itago muna ang desktop meta row kung meron man sa mobile */
   .desktop-inspect-row {
     display: none !important;
   }
 
-  /* Ayusin ang pwesto ng PREV, INSPECT, at NEXT sa mobile */
   .mobile-inspect-controls {
     display: flex !important;
     justify-content: space-between;
@@ -719,7 +680,6 @@ body.modal-open {
     margin-top: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     padding-top: 12px;
-    pointer-events: auto;
   }
 
   .mobile-btn, .mobile-inspect-btn {
@@ -741,7 +701,6 @@ body.modal-open {
     font-weight: bold;
   }
 
-  /* Itago ang ilalim na HUD bar sa mobile para hindi sumikip ang screen */
   .hud-bottom-bar {
     display: none !important;
   }
