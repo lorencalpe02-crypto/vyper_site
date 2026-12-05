@@ -76,7 +76,6 @@ window.addEventListener('DOMContentLoaded', () => {
     proceedAfterLoad();
   };
 
-  // Fallback timer na pilit mag-a-unlock para hindi maipit kahit may mabagal na asset
   let currentProg = 0;
   const fallbackTimer = setInterval(() => {
     currentProg += 4;
@@ -155,7 +154,7 @@ function initStarfield() {
 }
 
 // =========================================================
-// 2. 15 FEATURED SERIES DATA (DUAL ASSET STRATEGY: img3d vs imgModal)
+// 2. 15 FEATURED SERIES DATA
 // =========================================================
 const archiveItems = [
   { code: "VYPER-01", title: "GUARDED BY A QUEEN", sub: "ROYALTY // DARK FANTASY", img3d: "Photos/1.png", imgModal: "Photos/GUARDED BY A QUEEN.png", desc: "A powerful tale of loyalty, power, and protection deep within the dark queen's realm.", tgLink: "https://t.me/thisisvyper/122" },
@@ -207,7 +206,6 @@ const plasticMat = new THREE.MeshStandardMaterial({ color: 0x141417, roughness: 
 const textureLoader = new THREE.TextureLoader(window.vyperLoadManager);
 
 archiveItems.forEach((item, index) => {
-  // Gamitin ang A4 portrait image para sa 3D carousel sa labas
   const coverTex = textureLoader.load(item.img3d);
   coverTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   coverTex.colorSpace = THREE.SRGBColorSpace;
@@ -231,7 +229,6 @@ archiveItems.forEach((item, index) => {
     plasticMat
   ];
 
-  // A4 Vertical Portrait dimensions para sa 3D boxes sa labas
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(3.0, 4.24, 0.62), materials);
   mesh.userData = { index, item };
   tapeGroup.add(mesh);
@@ -250,7 +247,6 @@ let isHolding = false;
 let autoPlaySpeed = 0.0035; 
 let autoDirection = 1; 
 
-// Mouse & Touch Handlers
 window.addEventListener('mousemove', (e) => {
   handleMove(e.clientX, e.clientY);
 });
@@ -260,12 +256,10 @@ window.addEventListener('mouseup', (e) => {
 });
 
 if (container) {
-  // Mouse Events
   container.addEventListener('mousedown', (e) => {
     handleStart(e.clientX);
   });
 
-  // Touch Events para sa Mobile / Phones
   container.addEventListener('touchstart', (e) => {
     if (e.touches.length > 0) {
       handleStart(e.touches[0].clientX);
@@ -365,10 +359,11 @@ if (nextTapeBtn) {
 }
 
 // =========================================================
-// MODAL CONTROLLER & SCROLL LOCK
+// MODAL CONTROLLER & SCROLL LOCK (WITH FADE)
 // =========================================================
 const previewModal = document.getElementById('previewModal');
 const modalPosterImg = document.getElementById('modalPosterImg');
+const inspectActiveBtn = document.getElementById('inspectActiveBtn');
 
 function openTapeModal(item, index) {
   isHolding = true; 
@@ -379,7 +374,6 @@ function openTapeModal(item, index) {
   document.getElementById('modalTgBtn').href = item.tgLink;
 
   if (modalPosterImg) {
-    // Gamitin ang 16:9 landscape image para sa loob ng modal preview
     modalPosterImg.src = item.imgModal;
   }
 
@@ -397,6 +391,15 @@ function closeTapeModal() {
   window.scrollTo({
     top: currentScrollY,
     behavior: 'instant'
+  });
+}
+
+// Hook up [ INSPECT TAPE ] button
+if (inspectActiveBtn) {
+  inspectActiveBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
+    openTapeModal(archiveItems[activeIdx], activeIdx);
   });
 }
 
@@ -498,7 +501,7 @@ window.addEventListener('resize', () => {
 });
 
 // =========================================================
-// 4. FULL-PAGE SECTION SCROLL SNAP (STRICT INDEX STEPPER)
+// 4. FULL-PAGE SECTION SCROLL SNAP
 // =========================================================
 document.addEventListener("DOMContentLoaded", () => {
   const sections = document.querySelectorAll(".scroll-section");
@@ -526,12 +529,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const gateModal = document.getElementById("accessGateModal");
     if (gateModal && gateModal.classList.contains("active") && !gateModal.classList.contains("fade-out")) return;
 
-    if (e.target.closest('#webgl-container')) {
+    if (e.target.closest('#webgl-container') || e.target.closest('.index-list')) {
       return; 
-    }
-
-    if (e.target.closest('.index-list')) {
-      return;
     }
 
     if (isScrolling) {
@@ -562,7 +561,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // =========================================================
-// 5. CINEMATIC STARTUP AGE GATE & MOUSE PARALLAX CONTROLLER
+// 5. CINEMATIC STARTUP AGE GATE
 // =========================================================
 document.addEventListener("DOMContentLoaded", () => {
   const gateModal = document.getElementById("accessGateModal");
@@ -597,33 +596,4 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 800);
     });
   }
-});
-
-// =========================================================
-// AGE VERIFICATION GATE CONTROLS (AUTO-ADDED)
-// =========================================================
-window.addEventListener('DOMContentLoaded', () => {
-  const bodyEl = document.body;
-  
-  bodyEl.classList.add('modal-open');
-
-  const buttons = document.querySelectorAll('#accessGateModal button, .age-gate-btn, .btn-yes, .btn-no');
-  
-  buttons.forEach(btn => {
-    const text = btn.textContent.trim().toUpperCase();
-    
-    if (text === 'YES') {
-      btn.addEventListener('click', () => {
-        const gateModal = document.getElementById('accessGateModal');
-        if (gateModal) {
-          gateModal.classList.remove('active', 'opened');
-        }
-        bodyEl.classList.remove('modal-open');
-      });
-    } else if (text === 'NO') {
-      btn.addEventListener('click', () => {
-        window.location.replace("about:blank");
-      });
-    }
-  });
 });
