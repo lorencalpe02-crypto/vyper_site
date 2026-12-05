@@ -174,7 +174,7 @@ const archiveItems = [
 ];
 
 // =========================================================
-// 3. STUDIO DIALECT CYLINdrICAL 3D STAGE
+// 3. STUDIO DIALECT CYLINDRICAL 3D STAGE
 // =========================================================
 const container = document.getElementById('webgl-container');
 const scene = new THREE.Scene();
