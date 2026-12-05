@@ -48,7 +48,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   drawVyperSlither();
 
-  // Three.js Loading Manager para sa mga Featured Images
+  // Three.js Loading Manager
   window.vyperLoadManager = new THREE.LoadingManager();
   
   let isLoadedTriggered = false;
@@ -66,7 +66,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (gateModal) {
         gateModal.classList.add('active', 'opened');
       }
-    }, 500);
+    }, 400);
   }
 
   window.vyperLoadManager.onProgress = function (url, itemsLoaded, itemsTotal) {
@@ -80,9 +80,10 @@ window.addEventListener('DOMContentLoaded', () => {
     proceedAfterLoad();
   };
 
+  // Safe fallback timer: Garantisadong aabot sa 100% at magbubukas kahit ma-delay ang assets
   let currentProg = 0;
   const fallbackTimer = setInterval(() => {
-    currentProg += 4;
+    currentProg += 15;
     if (currentProg >= 100) {
       currentProg = 100;
       proceedAfterLoad();
@@ -90,7 +91,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (loaderStatus && !isLoadedTriggered) {
       loaderStatus.textContent = `LOADING THE WEBSITE [${currentProg}%]`;
     }
-  }, 90);
+  }, 120);
 
   initStarfield();
   
@@ -608,4 +609,3 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
-```[cite: 2]
