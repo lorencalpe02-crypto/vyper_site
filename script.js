@@ -76,7 +76,6 @@ window.addEventListener('DOMContentLoaded', () => {
     proceedAfterLoad();
   };
 
-  // Fallback timer na pilit mag-a-unlock para hindi maipit kahit may mabagal na asset
   let currentProg = 0;
   const fallbackTimer = setInterval(() => {
     currentProg += 4;
@@ -207,7 +206,6 @@ const plasticMat = new THREE.MeshStandardMaterial({ color: 0x141417, roughness: 
 const textureLoader = new THREE.TextureLoader(window.vyperLoadManager);
 
 archiveItems.forEach((item, index) => {
-  // Gamitin ang A4 portrait image para sa 3D carousel sa labas
   const coverTex = textureLoader.load(item.img3d);
   coverTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   coverTex.colorSpace = THREE.SRGBColorSpace;
@@ -231,7 +229,6 @@ archiveItems.forEach((item, index) => {
     plasticMat
   ];
 
-  // A4 Vertical Portrait dimensions para sa 3D boxes sa labas
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(3.0, 4.24, 0.62), materials);
   mesh.userData = { index, item };
   tapeGroup.add(mesh);
@@ -246,50 +243,86 @@ let dragStartIndex = 0;
 let dragDistance = 0;
 let mouseX = 0, mouseY = 0;
 
-let isHolding = false;
 let autoPlaySpeed = 0.0035; 
 let autoDirection = 1; 
 
-// Mouse & Touch Handlers
+// Mouse & Touch Handlers (Wala nang isHolding lock)
 window.addEventListener('mousemove', (e) => {
   handleMove(e.clientX, e.clientY);
 });
 
-window.addEventListener('mouseup', (e) => {
-  handleEnd(e.clientX, e.clientY);
+window.addEventListener('mouseup', () => {
+  isDragging = false;
+  targetIndex = Math.round(targetIndex);
 });
 
 if (container) {
-  // Mouse Events
   container.addEventListener('mousedown', (e) => {
-    handleStart(e.clientX);
+    isDragging = true;
+    dragStartX = e.clientX;
+    dragStartIndex = targetIndex;
+    dragDistance = 0;
   });
 
-  // Touch Events para sa Mobile / Phones
+  container.addEventListener('click', (e) => {
+    mouseVec.x = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseVec.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouseVec, camera);
+    const intersects = raycaster.intersectObjects(tapeMeshes);
+    if (intersects.length > 0) {
+      const hit = intersects[0].object;
+      const idx = hit.userData.index;
+      if (idx === Math.round(currentIndex)) {
+        openTapeModal(hit.userData.item, idx);
+      } else {
+        targetIndex = idx;
+      }
+    }
+  });
+
+  let touchStartX = 0;
+  let touchStartIndex = 0;
+
   container.addEventListener('touchstart', (e) => {
     if (e.touches.length > 0) {
-      handleStart(e.touches[0].clientX);
+      isDragging = true;
+      touchStartX = e.touches[0].clientX;
+      touchStartIndex = targetIndex;
+      dragDistance = 0;
     }
   }, { passive: true });
 
   container.addEventListener('touchmove', (e) => {
-    if (e.touches.length > 0) {
-      handleMove(e.touches[0].clientX, e.touches[0].clientY);
+    if (e.touches.length > 0 && isDragging) {
+      const currentX = e.touches[0].clientX;
+      const deltaX = currentX - touchStartX;
+      dragDistance = Math.abs(deltaX);
+      targetIndex = touchStartIndex - deltaX * 0.0065;
+      targetIndex = Math.max(0, Math.min(archiveItems.length - 1, targetIndex));
     }
   }, { passive: true });
 
   container.addEventListener('touchend', (e) => {
-    const touch = e.changedTouches[0] || {};
-    handleEnd(touch.clientX || 0, touch.clientY || 0);
-  });
-}
+    isDragging = false;
+    targetIndex = Math.round(targetIndex);
 
-function handleStart(clientX) {
-  isDragging = true;
-  isHolding = true; 
-  dragStartX = clientX;
-  dragStartIndex = targetIndex;
-  dragDistance = 0;
+    if (dragDistance < 10 && e.changedTouches.length > 0) {
+      const touch = e.changedTouches[0];
+      mouseVec.x = (touch.clientX / window.innerWidth) * 2 - 1;
+      mouseVec.y = -(touch.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouseVec, camera);
+      const intersects = raycaster.intersectObjects(tapeMeshes);
+      if (intersects.length > 0) {
+        const hit = intersects[0].object;
+        const idx = hit.userData.index;
+        if (idx === Math.round(currentIndex)) {
+          openTapeModal(hit.userData.item, idx);
+        } else {
+          targetIndex = idx;
+        }
+      }
+    }
+  });
 }
 
 function handleMove(clientX, clientY) {
@@ -310,36 +343,10 @@ function handleMove(clientX, clientY) {
   }
 }
 
-function handleEnd(clientX, clientY) {
-  if (isDragging) {
-    isDragging = false;
-    isHolding = false; 
-    targetIndex = Math.round(targetIndex);
-    if (dragDistance < 6 && clientX && clientY) {
-      mouseVec.x = (clientX / window.innerWidth) * 2 - 1;
-      mouseVec.y = -(clientY / window.innerHeight) * 2 + 1;
-      raycaster.setFromCamera(mouseVec, camera);
-      const intersects = raycaster.intersectObjects(tapeMeshes);
-      if (intersects.length > 0) {
-        const hit = intersects[0].object;
-        const idx = hit.userData.index;
-        if (idx === Math.round(currentIndex)) {
-          openTapeModal(hit.userData.item, idx);
-        } else {
-          targetIndex = idx;
-        }
-      }
-    }
-  }
-}
-
 const featuredSection = document.getElementById('featuredSection');
 
 if (featuredSection) {
   featuredSection.addEventListener('wheel', (e) => {
-    isHolding = true;
-    setTimeout(() => { isHolding = false; }, 2000);
-
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
       e.preventDefault();
       targetIndex += e.deltaX * 0.005;
@@ -351,7 +358,6 @@ if (featuredSection) {
 const prevTapeBtn = document.getElementById('prevTapeBtn');
 if (prevTapeBtn) {
   prevTapeBtn.addEventListener('click', () => { 
-    isHolding = true; setTimeout(() => { isHolding = false; }, 2000);
     targetIndex = Math.max(0, Math.round(targetIndex) - 1); 
   });
 }
@@ -359,8 +365,16 @@ if (prevTapeBtn) {
 const nextTapeBtn = document.getElementById('nextTapeBtn');
 if (nextTapeBtn) {
   nextTapeBtn.addEventListener('click', () => { 
-    isHolding = true; setTimeout(() => { isHolding = false; }, 2000);
     targetIndex = Math.min(archiveItems.length - 1, Math.round(targetIndex) + 1); 
+  });
+}
+
+const inspectActiveBtn = document.getElementById('inspectActiveBtn');
+if (inspectActiveBtn) {
+  inspectActiveBtn.addEventListener('click', () => {
+    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
+    const item = archiveItems[activeIdx];
+    openTapeModal(item, activeIdx);
   });
 }
 
@@ -371,7 +385,6 @@ const previewModal = document.getElementById('previewModal');
 const modalPosterImg = document.getElementById('modalPosterImg');
 
 function openTapeModal(item, index) {
-  isHolding = true; 
   document.getElementById('modalTag').textContent = `${item.code} // VOL. ${String(index + 1).padStart(2, '0')}`;
   document.getElementById('modalTitle').textContent = item.title;
   document.getElementById('modalGenre').textContent = item.sub;
@@ -379,7 +392,6 @@ function openTapeModal(item, index) {
   document.getElementById('modalTgBtn').href = item.tgLink;
 
   if (modalPosterImg) {
-    // Gamitin ang 16:9 landscape image para sa loob ng modal preview
     modalPosterImg.src = item.imgModal;
   }
 
@@ -392,7 +404,6 @@ function closeTapeModal() {
   
   previewModal.classList.remove('active');
   document.body.classList.remove('modal-open'); 
-  isHolding = false;
 
   window.scrollTo({
     top: currentScrollY,
@@ -443,7 +454,8 @@ let lastActiveIdx = -1;
 function animate() {
   requestAnimationFrame(animate);
 
-  if (!isHolding && previewModal && !previewModal.classList.contains('active')) {
+  // Tuloy-tuloy ang auto-play kapag hindi naka-drag
+  if (!isDragging && previewModal && !previewModal.classList.contains('active')) {
     targetIndex += autoPlaySpeed * autoDirection;
     if (targetIndex >= archiveItems.length - 1) {
       targetIndex = archiveItems.length - 1;
@@ -604,7 +616,6 @@ document.addEventListener("DOMContentLoaded", () => {
 // =========================================================
 window.addEventListener('DOMContentLoaded', () => {
   const bodyEl = document.body;
-  
   bodyEl.classList.add('modal-open');
 
   const buttons = document.querySelectorAll('#accessGateModal button, .age-gate-btn, .btn-yes, .btn-no');
