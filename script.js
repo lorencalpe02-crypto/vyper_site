@@ -230,7 +230,7 @@ archiveItems.forEach((item, index) => {
     plasticMat
   ];
 
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(4.24, 3.0, 0.62), materials);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(3.0, 4.24, 0.62), materials);
   mesh.userData = { index, item };
   tapeGroup.add(mesh);
   tapeMeshes.push(mesh);
