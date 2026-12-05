@@ -598,7 +598,7 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 // =========================================================
-// LIVE WORLD CLOCK (PHT, TOKYO, NEW YORK, LONDON)
+// LIVE WORLD CLOCK (MULTIPLE COUNTRIES / TIMEZONES)
 // =========================================================
 function updateClock() {
   const clockEl = document.getElementById('hudClock');
@@ -606,20 +606,41 @@ function updateClock() {
   
   const now = new Date();
   
-  // Pwedeng mamili kung anong bansa ang gustong i-display
-  // Halimbawa: Philippine Time (PHT)
-  const options = { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
-  const timeString = new Intl.DateTimeFormat('en-GB', options).format(now);
+  // Listahan ng mga bansa at kani-kanilang timezones
+  const worldTimes = [
+    { name: 'PHT', zone: 'Asia/Manila' },
+    { name: 'JST', zone: 'Asia/Tokyo' },
+    { name: 'EST', zone: 'America/New_York' },
+    { name: 'GMT', zone: 'Etc/GMT' }
+  ];
+
+  // Pwede nating i-cycle o ipakita sila nang sabay-sabay.
+  // Halimbawa: Kunin ang oras base sa bawat bansa at pagdugtungin o i-rotate.
+  const timeStrings = worldTimes.map(item => {
+    const timeStr = new Intl.DateTimeFormat('en-GB', {
+      timeZone: item.zone,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    }).format(now);
+    return `${timeStr} ${item.name}`;
+  });
+
+  // Ilalagay natin sila nang naka-row sa hudClock (pwede ring magpalitan kada segundo)
+  const currentIndex = Math.floor(now.getTime() / 2000) % worldTimes.length; // Nagpapalit bawat 2 segundo
+  const activeWorld = worldTimes[currentIndex];
   
-  clockEl.textContent = `${timeString} PHT`;
+  const activeTimeStr = new Intl.DateTimeFormat('en-GB', {
+    timeZone: activeWorld.zone,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  }).format(now);
+
+  clockEl.textContent = `${activeTimeStr} ${activeWorld.name}`;
 }
+
 setInterval(updateClock, 1000);
 updateClock();
-
-const mobileInspectBtn = document.getElementById('mobileInspectBtn');
-if (mobileInspectBtn) {
-  mobileInspectBtn.addEventListener('click', () => {
-    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
-    openTapeModal(archiveItems[activeIdx], activeIdx);
-  });
-}
