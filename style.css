@@ -735,22 +735,25 @@ body.modal-open {
   }
 }
 
-/* Mobile Inspect Controls (Naka-hide sa PC, lalabas lang sa mobile) */
+/* Mobile Controls Row (Prev - Inspect - Next) */
 .mobile-inspect-controls {
   display: none;
   justify-content: center;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   margin-top: 14px;
+  width: 100%;
 }
 
 @media (max-width: 900px) {
-  /* Itago ang bottom hud buttons sa mobile para hindi masikip */
+  .desktop-inspect-row {
+    display: none;
+  }
+  
   .hud-bottom-bar .hud-bottom-center {
     display: none;
   }
 
-  /* I-center at ayusin ang padding sa mobile */
   .vhs-telemetry-hud {
     left: 15px;
     right: 15px;
@@ -762,17 +765,23 @@ body.modal-open {
     padding: 0 5px;
   }
 
-  /* Ipakita ang hiwalay na buttons sa tabi ng Inspect Tape */
   .mobile-inspect-controls {
     display: flex;
   }
 
-  .mobile-btn {
-    padding: 6px 16px;
-    font-size: 0.65rem;
+  .mobile-btn, .mobile-inspect-btn {
+    padding: 6px 12px;
+    font-size: 0.62rem;
+    letter-spacing: 1px;
+  }
+  
+  .mobile-inspect-btn {
+    background: rgba(212, 175, 55, 0.15);
+    border: 1px solid var(--gold-primary);
+    color: var(--gold-primary);
+    cursor: pointer;
   }
 
-  /* Ayusin ang 3D canvas container para hindi mag-overflow sa gilid */
   #featuredSection {
     overflow: hidden;
     position: relative;

@@ -44,6 +44,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   drawVyperSlither();
 
+  // Three.js Loading Manager para sa mga Featured Images
   window.vyperLoadManager = new THREE.LoadingManager();
   
   let isLoadedTriggered = false;
@@ -75,6 +76,7 @@ window.addEventListener('DOMContentLoaded', () => {
     proceedAfterLoad();
   };
 
+  // Fallback timer na pilit mag-a-unlock para hindi maipit kahit may mabagal na asset
   let currentProg = 0;
   const fallbackTimer = setInterval(() => {
     currentProg += 4;
@@ -153,7 +155,7 @@ function initStarfield() {
 }
 
 // =========================================================
-// 2. 15 FEATURED SERIES DATA (DUAL ASSET STRATEGY)
+// 2. 15 FEATURED SERIES DATA (DUAL ASSET STRATEGY: img3d vs imgModal)
 // =========================================================
 const archiveItems = [
   { code: "VYPER-01", title: "GUARDED BY A QUEEN", sub: "ROYALTY // DARK FANTASY", img3d: "Photos/1.png", imgModal: "Photos/GUARDED BY A QUEEN.png", desc: "A powerful tale of loyalty, power, and protection deep within the dark queen's realm.", tgLink: "https://t.me/thisisvyper/122" },
@@ -246,21 +248,25 @@ let isHolding = false;
 let autoPlaySpeed = 0.0035; 
 let autoDirection = 1; 
 
-// =========================================================
-// MOUSE & TOUCH EVENT HANDLERS (PC HOLD & MOBILE BUTTONS)
-// =========================================================
 window.addEventListener('mousemove', (e) => {
-  handleMove(e.clientX, e.clientY);
-});
+  mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+  mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
 
-window.addEventListener('mouseup', () => {
-  isDragging = false;
-  isHolding = false;
-  targetIndex = Math.round(targetIndex);
+  const cursor = document.getElementById('cursor');
+  if (cursor) { cursor.style.left = `${e.clientX}px`; cursor.style.top = `${e.clientY}px`; }
+
+  const coords = document.getElementById('hudCoords');
+  if (coords) coords.textContent = `X:${String(e.clientX).padStart(3, '0')} Y:${String(Math.round(e.clientY + window.scrollY)).padStart(3, '0')}`;
+
+  if (isDragging) {
+    const deltaX = e.clientX - dragStartX;
+    dragDistance = Math.abs(deltaX);
+    targetIndex = dragStartIndex - deltaX * 0.0065;
+    targetIndex = Math.max(0, Math.min(archiveItems.length - 1, targetIndex));
+  }
 });
 
 if (container) {
-  // PC Mouse Dragging (May hold/freeze para sa PC)
   container.addEventListener('mousedown', (e) => {
     isDragging = true;
     isHolding = true; 
@@ -268,42 +274,30 @@ if (container) {
     dragStartIndex = targetIndex;
     dragDistance = 0;
   });
+}
 
-  // PC Click para magbukas ng modal o pumili ng tape
-  container.addEventListener('click', (e) => {
-    mouseVec.x = (e.clientX / window.innerWidth) * 2 - 1;
-    mouseVec.y = -(e.clientY / window.innerHeight) * 2 + 1;
-    raycaster.setFromCamera(mouseVec, camera);
-    const intersects = raycaster.intersectObjects(tapeMeshes);
-    if (intersects.length > 0) {
-      const hit = intersects[0].object;
-      const idx = hit.userData.index;
-      if (idx === Math.round(currentIndex)) {
-        openTapeModal(hit.userData.item, idx);
-      } else {
-        targetIndex = idx;
+window.addEventListener('mouseup', (e) => {
+  if (isDragging) {
+    isDragging = false;
+    isHolding = false; 
+    targetIndex = Math.round(targetIndex);
+    if (dragDistance < 6) {
+      mouseVec.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseVec.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouseVec, camera);
+      const intersects = raycaster.intersectObjects(tapeMeshes);
+      if (intersects.length > 0) {
+        const hit = intersects[0].object;
+        const idx = hit.userData.index;
+        if (idx === Math.round(currentIndex)) {
+          openTapeModal(hit.userData.item, idx);
+        } else {
+          targetIndex = idx;
+        }
       }
     }
-  });
-}
-
-function handleMove(clientX, clientY) {
-  mouseX = (clientX / window.innerWidth) * 2 - 1;
-  mouseY = -(clientY / window.innerHeight) * 2 + 1;
-
-  const cursor = document.getElementById('cursor');
-  if (cursor) { cursor.style.left = `${clientX}px`; cursor.style.top = `${clientY}px`; }
-
-  const coords = document.getElementById('hudCoords');
-  if (coords) coords.textContent = `X:${String(clientX).padStart(3, '0')} Y:${String(Math.round(clientY + window.scrollY)).padStart(3, '0')}`;
-
-  if (isDragging) {
-    const deltaX = clientX - dragStartX;
-    dragDistance = Math.abs(deltaX);
-    targetIndex = dragStartIndex - deltaX * 0.0065;
-    targetIndex = Math.max(0, Math.min(archiveItems.length - 1, targetIndex));
   }
-}
+});
 
 const featuredSection = document.getElementById('featuredSection');
 
@@ -320,7 +314,7 @@ if (featuredSection) {
   }, { passive: false });
 }
 
-// Desktop & Mobile Previous Buttons Connectors
+// Navigation Buttons (Desktop & Mobile Connectors)
 const prevTapeBtn = document.getElementById('prevTapeBtn');
 const mobilePrevBtn = document.getElementById('mobilePrevBtn');
 if (prevTapeBtn) {
@@ -335,7 +329,6 @@ if (mobilePrevBtn) {
   });
 }
 
-// Desktop & Mobile Next Buttons Connectors
 const nextTapeBtn = document.getElementById('nextTapeBtn');
 const mobileNextBtn = document.getElementById('mobileNextBtn');
 if (nextTapeBtn) {
@@ -351,11 +344,17 @@ if (mobileNextBtn) {
 }
 
 const inspectActiveBtn = document.getElementById('inspectActiveBtn');
+const mobileInspectBtn = document.getElementById('mobileInspectBtn');
 if (inspectActiveBtn) {
   inspectActiveBtn.addEventListener('click', () => {
     const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
-    const item = archiveItems[activeIdx];
-    openTapeModal(item, activeIdx);
+    openTapeModal(archiveItems[activeIdx], activeIdx);
+  });
+}
+if (mobileInspectBtn) {
+  mobileInspectBtn.addEventListener('click', () => {
+    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
+    openTapeModal(archiveItems[activeIdx], activeIdx);
   });
 }
 
@@ -366,7 +365,7 @@ const previewModal = document.getElementById('previewModal');
 const modalPosterImg = document.getElementById('modalPosterImg');
 
 function openTapeModal(item, index) {
-  isHolding = true;
+  isHolding = true; 
   document.getElementById('modalTag').textContent = `${item.code} // VOL. ${String(index + 1).padStart(2, '0')}`;
   document.getElementById('modalTitle').textContent = item.title;
   document.getElementById('modalGenre').textContent = item.sub;
