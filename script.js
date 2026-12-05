@@ -1,13 +1,10 @@
 // =========================================================
-// 0. PRELOADER WITH SAFE FALLBACK & AGE GATE
+// 0. PRELOADER WITH THREE.JS LOADING MANAGER & AGE GATE
 // =========================================================
 window.addEventListener('DOMContentLoaded', () => {
   const preloader = document.getElementById('preloader');
   const loaderStatus = document.getElementById('loaderStatus');
   const gateModal = document.getElementById('accessGateModal');
-  const bodyEl = document.body;
-
-  bodyEl.classList.add('modal-open');
 
   const canvas = document.getElementById('vyperSlitherCanvas');
   const ctx = canvas ? canvas.getContext('2d') : null;
@@ -47,6 +44,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   drawVyperSlither();
 
+  // Three.js Loading Manager para sa mga Featured Images
   window.vyperLoadManager = new THREE.LoadingManager();
   
   let isLoadedTriggered = false;
@@ -64,7 +62,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (gateModal) {
         gateModal.classList.add('active', 'opened');
       }
-    }, 400);
+    }, 500);
   }
 
   window.vyperLoadManager.onProgress = function (url, itemsLoaded, itemsTotal) {
@@ -80,7 +78,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   let currentProg = 0;
   const fallbackTimer = setInterval(() => {
-    currentProg += 15;
+    currentProg += 4;
     if (currentProg >= 100) {
       currentProg = 100;
       proceedAfterLoad();
@@ -88,41 +86,13 @@ window.addEventListener('DOMContentLoaded', () => {
     if (loaderStatus && !isLoadedTriggered) {
       loaderStatus.textContent = `LOADING THE WEBSITE [${currentProg}%]`;
     }
-  }, 120);
+  }, 90);
 
   initStarfield();
   
   document.querySelectorAll('.anim-reveal').forEach(el => {
     el.classList.add('is-visible');
   });
-});
-
-// =========================================================
-// AGE VERIFICATION GATE CONTROLS
-// =========================================================
-window.addEventListener('DOMContentLoaded', () => {
-  const bodyEl = document.body;
-  const gateModal = document.getElementById('accessGateModal');
-  const gateYesBtn = document.getElementById('gateYesBtn');
-  const gateNoBtn = document.getElementById('gateNoBtn');
-
-  if (gateYesBtn) {
-    gateYesBtn.addEventListener('click', () => {
-      if (gateModal) {
-        gateModal.classList.add('fade-out');
-        setTimeout(() => {
-          gateModal.classList.remove('active', 'opened');
-        }, 800);
-      }
-      bodyEl.classList.remove('modal-open');
-    });
-  }
-
-  if (gateNoBtn) {
-    gateNoBtn.addEventListener('click', () => {
-      window.location.replace("about:blank");
-    });
-  }
 });
 
 // =========================================================
@@ -184,7 +154,7 @@ function initStarfield() {
 }
 
 // =========================================================
-// 2. 15 FEATURED SERIES DATA
+// 2. 15 FEATURED SERIES DATA (DUAL ASSET STRATEGY: img3d vs imgModal)
 // =========================================================
 const archiveItems = [
   { code: "VYPER-01", title: "GUARDED BY A QUEEN", sub: "ROYALTY // DARK FANTASY", img3d: "Photos/1.png", imgModal: "Photos/GUARDED BY A QUEEN.png", desc: "A powerful tale of loyalty, power, and protection deep within the dark queen's realm.", tgLink: "https://t.me/thisisvyper/122" },
@@ -278,83 +248,71 @@ let autoPlaySpeed = 0.0035;
 let autoDirection = 1; 
 
 window.addEventListener('mousemove', (e) => {
-  handleMove(e.clientX, e.clientY);
-});
-
-window.addEventListener('mouseup', (e) => {
-  handleEnd(e.clientX, e.clientY);
-});
-
-if (container) {
-  container.addEventListener('mousedown', (e) => {
-    handleStart(e.clientX);
-  });
-
-  container.addEventListener('touchstart', (e) => {
-    if (e.touches.length > 0) {
-      handleStart(e.touches[0].clientX);
-    }
-  }, { passive: true });
-
-  container.addEventListener('touchmove', (e) => {
-    if (e.touches.length > 0) {
-      handleMove(e.touches[0].clientX, e.touches[0].clientY);
-    }
-  }, { passive: true });
-
-  container.addEventListener('touchend', (e) => {
-    const touch = e.changedTouches[0] || {};
-    handleEnd(touch.clientX || 0, touch.clientY || 0);
-  });
-}
-
-function handleStart(clientX) {
-  isDragging = true;
-  isHolding = true; 
-  dragStartX = clientX;
-  dragStartIndex = targetIndex;
-  dragDistance = 0;
-}
-
-function handleMove(clientX, clientY) {
-  mouseX = (clientX / window.innerWidth) * 2 - 1;
-  mouseY = -(clientY / window.innerHeight) * 2 + 1;
+  mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+  mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
 
   const cursor = document.getElementById('cursor');
-  if (cursor) { cursor.style.left = `${clientX}px`; cursor.style.top = `${clientY}px`; }
+  if (cursor) { cursor.style.left = `${e.clientX}px`; cursor.style.top = `${e.clientY}px`; }
 
   const coords = document.getElementById('hudCoords');
-  if (coords) coords.textContent = `X:${String(clientX).padStart(3, '0')} Y:${String(Math.round(clientY + window.scrollY)).padStart(3, '0')}`;
+  if (coords) coords.textContent = `X:${String(e.clientX).padStart(3, '0')} Y:${String(Math.round(e.clientY + window.scrollY)).padStart(3, '0')}`;
 
   if (isDragging) {
-    const deltaX = clientX - dragStartX;
+    const deltaX = e.clientX - dragStartX;
     dragDistance = Math.abs(deltaX);
     targetIndex = dragStartIndex - deltaX * 0.0065;
     targetIndex = Math.max(0, Math.min(archiveItems.length - 1, targetIndex));
   }
+});
+
+if (container) {
+  container.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    isHolding = true; 
+    dragStartX = e.clientX;
+    dragStartIndex = targetIndex;
+    dragDistance = 0;
+  });
 }
 
-function handleEnd(clientX, clientY) {
+// Eksaktong Raycasting click handler para sa tamang cover mapping
+const raycaster = new THREE.Raycaster();
+const mouseVec = new THREE.Vector2();
+
+function handleMeshClick(clientX, clientY) {
+  mouseVec.x = (clientX / window.innerWidth) * 2 - 1;
+  mouseVec.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouseVec, camera);
+  const intersects = raycaster.intersectObjects(tapeMeshes);
+  
+  if (intersects.length > 0) {
+    const hit = intersects[0].object;
+    const idx = hit.userData.index;
+    const roundedCurrent = Math.round(currentIndex);
+    
+    if (idx === roundedCurrent) {
+      openTapeModal(hit.userData.item, idx);
+    } else {
+      targetIndex = idx;
+    }
+  }
+}
+
+window.addEventListener('mouseup', (e) => {
   if (isDragging) {
     isDragging = false;
     isHolding = false; 
     targetIndex = Math.round(targetIndex);
-    if (dragDistance < 6 && clientX && clientY) {
-      mouseVec.x = (clientX / window.innerWidth) * 2 - 1;
-      mouseVec.y = -(clientY / window.innerHeight) * 2 + 1;
-      raycaster.setFromCamera(mouseVec, camera);
-      const intersects = raycaster.intersectObjects(tapeMeshes);
-      if (intersects.length > 0) {
-        const hit = intersects[0].object;
-        const idx = hit.userData.index;
-        if (idx === Math.round(currentIndex)) {
-          openTapeModal(hit.userData.item, idx);
-        } else {
-          targetIndex = idx;
-        }
-      }
+    if (dragDistance < 6) {
+      handleMeshClick(e.clientX, e.clientY);
     }
   }
+});
+
+if (container) {
+  container.addEventListener('click', (e) => {
+    handleMeshClick(e.clientX, e.clientY);
+  });
 }
 
 const featuredSection = document.getElementById('featuredSection');
@@ -372,28 +330,55 @@ if (featuredSection) {
   }, { passive: false });
 }
 
+// Navigation Controls (Desktop & Mobile)
 const prevTapeBtn = document.getElementById('prevTapeBtn');
+const mobilePrevBtn = document.getElementById('mobilePrevBtn');
 if (prevTapeBtn) {
   prevTapeBtn.addEventListener('click', () => { 
     isHolding = true; setTimeout(() => { isHolding = false; }, 2000);
     targetIndex = Math.max(0, Math.round(targetIndex) - 1); 
   });
 }
+if (mobilePrevBtn) {
+  mobilePrevBtn.addEventListener('click', () => { 
+    targetIndex = Math.max(0, Math.round(targetIndex) - 1); 
+  });
+}
 
 const nextTapeBtn = document.getElementById('nextTapeBtn');
+const mobileNextBtn = document.getElementById('mobileNextBtn');
 if (nextTapeBtn) {
   nextTapeBtn.addEventListener('click', () => { 
     isHolding = true; setTimeout(() => { isHolding = false; }, 2000);
     targetIndex = Math.min(archiveItems.length - 1, Math.round(targetIndex) + 1); 
   });
 }
+if (mobileNextBtn) {
+  mobileNextBtn.addEventListener('click', () => { 
+    targetIndex = Math.min(archiveItems.length - 1, Math.round(targetIndex) + 1); 
+  });
+}
+
+const inspectActiveBtn = document.getElementById('inspectActiveBtn');
+const mobileInspectBtn = document.getElementById('mobileInspectBtn');
+if (inspectActiveBtn) {
+  inspectActiveBtn.addEventListener('click', () => {
+    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
+    openTapeModal(archiveItems[activeIdx], activeIdx);
+  });
+}
+if (mobileInspectBtn) {
+  mobileInspectBtn.addEventListener('click', () => {
+    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
+    openTapeModal(archiveItems[activeIdx], activeIdx);
+  });
+}
 
 // =========================================================
-// MODAL CONTROLLER & SCROLL LOCK (WITH FADE)
+// MODAL CONTROLLER & SCROLL LOCK
 // =========================================================
 const previewModal = document.getElementById('previewModal');
 const modalPosterImg = document.getElementById('modalPosterImg');
-const inspectActiveBtn = document.getElementById('inspectActiveBtn');
 
 function openTapeModal(item, index) {
   isHolding = true; 
@@ -421,14 +406,6 @@ function closeTapeModal() {
   window.scrollTo({
     top: currentScrollY,
     behavior: 'instant'
-  });
-}
-
-if (inspectActiveBtn) {
-  inspectActiveBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
-    openTapeModal(archiveItems[activeIdx], activeIdx);
   });
 }
 
@@ -468,9 +445,6 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-const raycaster = new THREE.Raycaster();
-const mouseVec = new THREE.Vector2();
-
 let lastActiveIdx = -1;
 function animate() {
   requestAnimationFrame(animate);
@@ -487,7 +461,8 @@ function animate() {
     }
   }
 
-  currentIndex += (targetIndex - currentIndex) * 0.05;
+  // Smooth interpolation na may snapping easing
+  currentIndex += (targetIndex - currentIndex) * 0.08;
 
   camera.position.x += (mouseX * 0.65 - camera.position.x) * 0.05;
   camera.position.y += (0.2 + mouseY * 0.35 - camera.position.y) * 0.05;
@@ -530,7 +505,7 @@ window.addEventListener('resize', () => {
 });
 
 // =========================================================
-// 4. FULL-PAGE SECTION SCROLL SNAP
+// 4. FULL-PAGE SECTION SCROLL SNAP (STRICT INDEX STEPPER)
 // =========================================================
 document.addEventListener("DOMContentLoaded", () => {
   const sections = document.querySelectorAll(".scroll-section");
@@ -558,8 +533,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const gateModal = document.getElementById("accessGateModal");
     if (gateModal && gateModal.classList.contains("active") && !gateModal.classList.contains("fade-out")) return;
 
-    if (e.target.closest('#webgl-container') || e.target.closest('.index-list')) {
+    if (e.target.closest('#webgl-container')) {
       return; 
+    }
+
+    if (e.target.closest('.index-list')) {
+      return;
     }
 
     if (isScrolling) {
@@ -590,11 +569,13 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // =========================================================
-// 5. CINEMATIC STARTUP AGE GATE PARALLAX
+// 5. CINEMATIC STARTUP AGE GATE & MOUSE PARALLAX CONTROLLER
 // =========================================================
 document.addEventListener("DOMContentLoaded", () => {
   const gateModal = document.getElementById("accessGateModal");
   const gateParallaxBg = document.getElementById("gateParallaxBg");
+  const gateYesBtn = document.getElementById("gateYesBtn");
+  const gateNoBtn = document.getElementById("gateNoBtn");
 
   window.addEventListener('mousemove', (e) => {
     if (gateModal && gateModal.classList.contains('active') && !gateModal.classList.contains('fade-out')) {
@@ -603,6 +584,52 @@ document.addEventListener("DOMContentLoaded", () => {
       if (gateParallaxBg) {
         gateParallaxBg.style.transform = `translate(${x}px, ${y}px)`;
       }
+    }
+  });
+
+  if (gateYesBtn) {
+    gateYesBtn.addEventListener('click', () => {
+      gateModal.classList.add('fade-out');
+      setTimeout(() => {
+        gateModal.classList.remove('active', 'opened');
+      }, 800);
+    });
+  }
+
+  if (gateNoBtn) {
+    gateNoBtn.addEventListener('click', () => {
+      gateModal.classList.add('fade-out');
+      setTimeout(() => {
+        gateModal.classList.remove('active', 'opened');
+      }, 800);
+    });
+  }
+});
+
+// =========================================================
+// AGE VERIFICATION GATE CONTROLS (AUTO-ADDED)
+// =========================================================
+window.addEventListener('DOMContentLoaded', () => {
+  const bodyEl = document.body;
+  bodyEl.classList.add('modal-open');
+
+  const buttons = document.querySelectorAll('#accessGateModal button, .age-gate-btn, .btn-yes, .btn-no');
+  
+  buttons.forEach(btn => {
+    const text = btn.textContent.trim().toUpperCase();
+    
+    if (text === 'YES') {
+      btn.addEventListener('click', () => {
+        const gateModal = document.getElementById('accessGateModal');
+        if (gateModal) {
+          gateModal.classList.remove('active', 'opened');
+        }
+        bodyEl.classList.remove('modal-open');
+      });
+    } else if (text === 'NO') {
+      btn.addEventListener('click', () => {
+        window.location.replace("about:blank");
+      });
     }
   });
 });
