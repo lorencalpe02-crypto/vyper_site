@@ -519,13 +519,17 @@ body.modal-open {
   transform: translateY(0);
 }
 
+/* =========================================================
+   FEATURED PREVIEW MODAL (DARK LUXURY SPLIT LAYOUT)
+========================================================== */
+
 /* Left Sidebar Panel */
 .modal-sidebar-panel {
   width: 440px;
   min-width: 440px;
   height: 100%;
   background: #0c0c0e;
-  border-right: 1px solid rgba(140, 122, 91, 0.2);
+  border-right: 1px solid rgba(140, 122, 91, 0.25);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -629,7 +633,7 @@ body.modal-open {
   opacity: 0.9;
 }
 
-/* Right Media Panel with Clean Edge Fade (No White Lines) */
+/* Right Media Panel with Deep Cinematic Fade */
 .modal-media-panel {
   flex: 1;
   height: 100%;
@@ -650,7 +654,7 @@ body.modal-open {
 .media-fade-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #0c0c0e 0%, rgba(12,12,14,0.4) 22%, transparent 55%);
+  background: linear-gradient(90deg, #0c0c0e 0%, rgba(12, 12, 14, 0.75) 28%, rgba(12, 12, 14, 0.2) 55%, transparent 80%);
   pointer-events: none;
   z-index: 2;
   mix-blend-mode: normal;
