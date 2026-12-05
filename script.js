@@ -320,6 +320,7 @@ if (featuredSection) {
   }, { passive: false });
 }
 
+// Desktop & Mobile Previous Buttons Connectors
 const prevTapeBtn = document.getElementById('prevTapeBtn');
 const mobilePrevBtn = document.getElementById('mobilePrevBtn');
 if (prevTapeBtn) {
@@ -334,6 +335,7 @@ if (mobilePrevBtn) {
   });
 }
 
+// Desktop & Mobile Next Buttons Connectors
 const nextTapeBtn = document.getElementById('nextTapeBtn');
 const mobileNextBtn = document.getElementById('mobileNextBtn');
 if (nextTapeBtn) {
@@ -345,6 +347,15 @@ if (nextTapeBtn) {
 if (mobileNextBtn) {
   mobileNextBtn.addEventListener('click', () => { 
     targetIndex = Math.min(archiveItems.length - 1, Math.round(targetIndex) + 1); 
+  });
+}
+
+const inspectActiveBtn = document.getElementById('inspectActiveBtn');
+if (inspectActiveBtn) {
+  inspectActiveBtn.addEventListener('click', () => {
+    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
+    const item = archiveItems[activeIdx];
+    openTapeModal(item, activeIdx);
   });
 }
 
