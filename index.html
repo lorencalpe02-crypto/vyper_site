@@ -201,16 +201,16 @@
     </div>
   </section>
 
-  <!-- PREVIEW MODAL (SPLIT-SCREEN DARK LUXURY LAYOUT) -->
+  <!-- PREVIEW MODAL (CENTERED TITLE & ABOUT + FADED DRONE/MEDIA PANEL) -->
   <div class="preview-modal" id="previewModal">
     <div class="modal-container-split">
-      <!-- Left Sidebar Panel -->
+      <!-- Left Sidebar Panel (Title & About Centered) -->
       <div class="modal-sidebar-panel">
         <div class="sidebar-top-bar">
           <button class="modal-close-x" id="closeModal">&times; ESC</button>
         </div>
         
-        <div class="sidebar-body-content">
+        <div class="sidebar-body-content centered-modal-info">
           <span class="modal-tag" id="modalTag">VYPER-01 // VOL. 01</span>
           <h2 class="modal-title-main" id="modalTitle">Series Title</h2>
           <p id="modalGenre" class="modal-genre-sub">DARK FANTASY // ROYALTY</p>
@@ -229,10 +229,11 @@
         </div>
       </div>
 
-      <!-- Right Full-Bleed Media Panel -->
+      <!-- Right Full-Bleed Media Panel (Drone / Photo / Video with Edge Fade) -->
       <div class="modal-media-panel">
-        <div class="media-fade-overlay"></div>
         <img id="modalPosterImg" src="" alt="Series Cover" class="modal-hero-bg">
+        <video id="modalHeroVideo" class="modal-hero-bg" autoplay loop muted playsinline style="display:none;"></video>
+        <div class="media-fade-overlay"></div>
       </div>
     </div>
   </div>
