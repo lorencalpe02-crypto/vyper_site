@@ -44,7 +44,6 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   drawVyperSlither();
 
-  // Three.js Loading Manager para sa mga Featured Images
   window.vyperLoadManager = new THREE.LoadingManager();
   
   let isLoadedTriggered = false;
@@ -154,7 +153,7 @@ function initStarfield() {
 }
 
 // =========================================================
-// 2. 15 FEATURED SERIES DATA (DUAL ASSET STRATEGY: img3d vs imgModal)
+// 2. 15 FEATURED SERIES DATA (DUAL ASSET STRATEGY)
 // =========================================================
 const archiveItems = [
   { code: "VYPER-01", title: "GUARDED BY A QUEEN", sub: "ROYALTY // DARK FANTASY", img3d: "Photos/1.png", imgModal: "Photos/GUARDED BY A QUEEN.png", desc: "A powerful tale of loyalty, power, and protection deep within the dark queen's realm.", tgLink: "https://t.me/thisisvyper/122" },
@@ -243,27 +242,34 @@ let dragStartIndex = 0;
 let dragDistance = 0;
 let mouseX = 0, mouseY = 0;
 
+let isHolding = false;
 let autoPlaySpeed = 0.0035; 
 let autoDirection = 1; 
 
-// Mouse & Touch Handlers (Wala nang isHolding lock)
+// =========================================================
+// MOUSE & TOUCH EVENT HANDLERS (PC HOLD & MOBILE BUTTONS)
+// =========================================================
 window.addEventListener('mousemove', (e) => {
   handleMove(e.clientX, e.clientY);
 });
 
 window.addEventListener('mouseup', () => {
   isDragging = false;
+  isHolding = false;
   targetIndex = Math.round(targetIndex);
 });
 
 if (container) {
+  // PC Mouse Dragging (May hold/freeze para sa PC)
   container.addEventListener('mousedown', (e) => {
     isDragging = true;
+    isHolding = true; 
     dragStartX = e.clientX;
     dragStartIndex = targetIndex;
     dragDistance = 0;
   });
 
+  // PC Click para magbukas ng modal o pumili ng tape
   container.addEventListener('click', (e) => {
     mouseVec.x = (e.clientX / window.innerWidth) * 2 - 1;
     mouseVec.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -276,50 +282,6 @@ if (container) {
         openTapeModal(hit.userData.item, idx);
       } else {
         targetIndex = idx;
-      }
-    }
-  });
-
-  let touchStartX = 0;
-  let touchStartIndex = 0;
-
-  container.addEventListener('touchstart', (e) => {
-    if (e.touches.length > 0) {
-      isDragging = true;
-      touchStartX = e.touches[0].clientX;
-      touchStartIndex = targetIndex;
-      dragDistance = 0;
-    }
-  }, { passive: true });
-
-  container.addEventListener('touchmove', (e) => {
-    if (e.touches.length > 0 && isDragging) {
-      const currentX = e.touches[0].clientX;
-      const deltaX = currentX - touchStartX;
-      dragDistance = Math.abs(deltaX);
-      targetIndex = touchStartIndex - deltaX * 0.0065;
-      targetIndex = Math.max(0, Math.min(archiveItems.length - 1, targetIndex));
-    }
-  }, { passive: true });
-
-  container.addEventListener('touchend', (e) => {
-    isDragging = false;
-    targetIndex = Math.round(targetIndex);
-
-    if (dragDistance < 10 && e.changedTouches.length > 0) {
-      const touch = e.changedTouches[0];
-      mouseVec.x = (touch.clientX / window.innerWidth) * 2 - 1;
-      mouseVec.y = -(touch.clientY / window.innerHeight) * 2 + 1;
-      raycaster.setFromCamera(mouseVec, camera);
-      const intersects = raycaster.intersectObjects(tapeMeshes);
-      if (intersects.length > 0) {
-        const hit = intersects[0].object;
-        const idx = hit.userData.index;
-        if (idx === Math.round(currentIndex)) {
-          openTapeModal(hit.userData.item, idx);
-        } else {
-          targetIndex = idx;
-        }
       }
     }
   });
@@ -347,6 +309,9 @@ const featuredSection = document.getElementById('featuredSection');
 
 if (featuredSection) {
   featuredSection.addEventListener('wheel', (e) => {
+    isHolding = true;
+    setTimeout(() => { isHolding = false; }, 2000);
+
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
       e.preventDefault();
       targetIndex += e.deltaX * 0.005;
@@ -358,6 +323,7 @@ if (featuredSection) {
 const prevTapeBtn = document.getElementById('prevTapeBtn');
 if (prevTapeBtn) {
   prevTapeBtn.addEventListener('click', () => { 
+    isHolding = true; setTimeout(() => { isHolding = false; }, 2000);
     targetIndex = Math.max(0, Math.round(targetIndex) - 1); 
   });
 }
@@ -365,6 +331,7 @@ if (prevTapeBtn) {
 const nextTapeBtn = document.getElementById('nextTapeBtn');
 if (nextTapeBtn) {
   nextTapeBtn.addEventListener('click', () => { 
+    isHolding = true; setTimeout(() => { isHolding = false; }, 2000);
     targetIndex = Math.min(archiveItems.length - 1, Math.round(targetIndex) + 1); 
   });
 }
@@ -385,6 +352,7 @@ const previewModal = document.getElementById('previewModal');
 const modalPosterImg = document.getElementById('modalPosterImg');
 
 function openTapeModal(item, index) {
+  isHolding = true;
   document.getElementById('modalTag').textContent = `${item.code} // VOL. ${String(index + 1).padStart(2, '0')}`;
   document.getElementById('modalTitle').textContent = item.title;
   document.getElementById('modalGenre').textContent = item.sub;
@@ -404,6 +372,7 @@ function closeTapeModal() {
   
   previewModal.classList.remove('active');
   document.body.classList.remove('modal-open'); 
+  isHolding = false;
 
   window.scrollTo({
     top: currentScrollY,
@@ -454,8 +423,7 @@ let lastActiveIdx = -1;
 function animate() {
   requestAnimationFrame(animate);
 
-  // Tuloy-tuloy ang auto-play kapag hindi naka-drag
-  if (!isDragging && previewModal && !previewModal.classList.contains('active')) {
+  if (!isHolding && previewModal && !previewModal.classList.contains('active')) {
     targetIndex += autoPlaySpeed * autoDirection;
     if (targetIndex >= archiveItems.length - 1) {
       targetIndex = archiveItems.length - 1;
