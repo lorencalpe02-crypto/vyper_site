@@ -737,30 +737,29 @@ html {
   /* Ayusin ang pwesto ng HUD sa ibaba para hindi maputol */
   .vhs-telemetry-hud {
     position: absolute;
-    top: auto;
-    bottom: 18px;
-    left: 16px;
-    right: 16px;
+    bottom: 54px;
+    left: 20px;
+    right: 20px;
     z-index: 15;
   }
 
   .telemetry-center {
     max-width: 100%;
     margin-bottom: 0;
-    padding: 12px 4px 0 4px;
-    background: linear-gradient(to top, rgba(9, 9, 11, 0.92) 70%, rgba(9, 9, 11, 0));
+    padding: 10px 8px 4px 8px;
+    background: linear-gradient(to top, rgba(9, 9, 11, 0.88) 65%, rgba(9, 9, 11, 0));
   }
 
   .tape-code {
     font-size: 0.58rem;
-    margin-bottom: 2px;
+    margin-bottom: 3px;
   }
 
   .tape-title {
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     letter-spacing: 1.2px;
-    margin-bottom: 6px;
-    line-height: 1.2;
+    line-height: 1.25;
+    margin-bottom: 10px;
   }
 
   .tape-tagline {
@@ -781,21 +780,28 @@ html {
   }
 
   .mobile-inspect-controls {
-    margin-top: 6px;
-    padding-top: 8px;
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-top: 4px;
+    padding-top: 0;
+    border-top: none;
   }
 
   .mobile-btn,
   .mobile-inspect-btn {
-    flex: 1;
-    padding: 9px 4px;
+    width: auto;
+    min-width: 150px;
+    padding: 8px 16px;
     font-family: inherit;
     font-size: 0.62rem;
-    letter-spacing: 0.8px;
+    letter-spacing: 1.2px;
     text-align: center;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: var(--text-main);
+    background: rgba(212, 175, 55, 0.16);
+    border: 1px solid var(--gold-primary);
+    color: var(--gold-primary);
+    font-weight: bold;
     cursor: pointer;
   }
 
