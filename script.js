@@ -335,9 +335,12 @@ if (nextTapeBtn) {
 // =========================================================
 const previewModal = document.getElementById('previewModal');
 const modalPosterImg = document.getElementById('modalPosterImg');
+let savedScrollY = 0;
 
 function openTapeModal(item, index) {
   isHolding = true; 
+  savedScrollY = window.scrollY || window.pageYOffset || 0;
+
   document.getElementById('modalTag').textContent = `${item.code} // VOL. ${String(index + 1).padStart(2, '0')}`;
   document.getElementById('modalTitle').textContent = item.title;
   document.getElementById('modalGenre').textContent = item.sub;
@@ -349,6 +352,7 @@ function openTapeModal(item, index) {
   }
 
   previewModal.classList.add('active');
+  document.documentElement.classList.add('modal-open');
   document.body.classList.add('modal-open'); 
 }
 
@@ -356,11 +360,12 @@ function closeTapeModal() {
   const currentScrollY = window.scrollY || window.pageYOffset;
   
   previewModal.classList.remove('active');
+  document.documentElement.classList.remove('modal-open');
   document.body.classList.remove('modal-open'); 
   isHolding = false;
 
   window.scrollTo({
-    top: currentScrollY,
+    top: savedScrollY,
     behavior: 'instant'
   });
 }
@@ -881,3 +886,15 @@ const targetY = Math.max(
   0,
   sections[index].getBoundingClientRect().top + (window.scrollY || window.pageYOffset)
 );
+
+window.addEventListener('touchmove', (e) => {
+  if (previewModal && previewModal.classList.contains('active')) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+window.addEventListener('wheel', (e) => {
+  if (previewModal && previewModal.classList.contains('active')) {
+    e.preventDefault();
+  }
+}, { passive: false });
