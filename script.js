@@ -463,67 +463,172 @@ window.addEventListener('resize', () => {
 });
 
 // =========================================================
-// 4. FULL-PAGE SECTION SCROLL SNAP (STRICT INDEX STEPPER)
+// 4. CINEMATIC EASING SECTION SCROLL & REVEAL TRANSITIONS
 // =========================================================
 document.addEventListener("DOMContentLoaded", () => {
-  const sections = document.querySelectorAll(".scroll-section");
+  const sections = Array.from(document.querySelectorAll(".scroll-section"));
   let currentIdx = 0;
-  let isScrolling = false;
+  let isTransitioning = false;
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        sections.forEach((sec, idx) => {
-          if (sec === entry.target) {
+  // Custom cubic-bezier smooth scroll (glides with cinematic weight)
+  function smoothScrollToSection(index) {
+    if (index < 0 || index >= sections.length) return;
+    currentIdx = index;
+    isTransitioning = true;
+
+    const targetY = sections[index].offsetTop;
+    const startY = window.scrollY || window.pageYOffset;
+    const distance = targetY - startY;
+    const duration = 950; // ms — increase to 1100 for slower luxury glide
+    let startTime = null;
+
+    function easeInOutCubic(t) {
+      return t < 0.5
+        ? 4 * t * t * t
+        : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function step(timestamp) {
+      if (!startTime) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = easeInOutCubic(progress);
+
+      window.scrollTo(0, startY + distance * eased);
+
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        setTimeout(() => {
+          isTransitioning = false;
+        }, 120);
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  // Track active section & trigger entrance animations per section
+  const sectionObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        const reveals = entry.target.querySelectorAll(".anim-reveal");
+        if (entry.isIntersecting) {
+          entry.target.classList.add("section-active");
+          reveals.forEach((el, i) => {
+            el.style.transitionDelay = `${i * 0.12}s`;
+            el.classList.add("is-visible");
+          });
+          const idx = sections.indexOf(entry.target);
+          if (idx !== -1 && !isTransitioning) {
             currentIdx = idx;
           }
-        });
+        } else {
+          entry.target.classList.remove("section-active");
+          reveals.forEach((el) => {
+            el.style.transitionDelay = "0s";
+            el.classList.remove("is-visible");
+          });
+        }
+      });
+    },
+    { threshold: 0.35 }
+  );
+
+  sections.forEach((sec) => sectionObserver.observe(sec));
+
+  // Wire up all anchor links (#homeSection, #featuredSection, #communitySection)
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const targetId = link.getAttribute("href");
+      const targetEl = document.querySelector(targetId);
+      const targetIdx = sections.indexOf(targetEl);
+      if (targetIdx !== -1) {
+        e.preventDefault();
+        smoothScrollToSection(targetIdx);
       }
     });
-  }, { threshold: 0.5 });
+  });
 
-  sections.forEach(sec => observer.observe(sec));
+  // Desktop Mouse Wheel Transition
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      const previewModal = document.getElementById("previewModal");
+      if (previewModal && previewModal.classList.contains("active")) return;
 
-  window.addEventListener("wheel", (e) => {
-    const previewModal = document.getElementById("previewModal");
-    if (previewModal && previewModal.classList.contains("active")) return;
+      const gateModal = document.getElementById("accessGateModal");
+      if (
+        gateModal &&
+        gateModal.classList.contains("active") &&
+        !gateModal.classList.contains("fade-out")
+      )
+        return;
 
-    const gateModal = document.getElementById("accessGateModal");
-    if (gateModal && gateModal.classList.contains("active") && !gateModal.classList.contains("fade-out")) return;
+      if (isTransitioning) {
+        e.preventDefault();
+        return;
+      }
 
-    if (e.target.closest('#webgl-container')) {
-      return; 
-    }
+      // Ignore tiny trackpad micro-scrolls
+      if (Math.abs(e.deltaY) < 18) return;
 
-    if (e.target.closest('.index-list')) {
-      return;
-    }
+      const direction = e.deltaY > 0 ? 1 : -1;
+      const nextIdx = currentIdx + direction;
 
-    if (isScrolling) {
-      e.preventDefault();
-      return;
-    }
+      if (nextIdx >= 0 && nextIdx < sections.length) {
+        e.preventDefault();
+        smoothScrollToSection(nextIdx);
+      }
+    },
+    { passive: false }
+  );
 
-    const direction = e.deltaY > 0 ? 1 : -1;
-    let nextIdx = currentIdx + direction;
+  // Mobile Vertical Swipe Section Transition
+  let touchStartY = 0;
+  let touchStartX = 0;
 
-    if (nextIdx < 0) nextIdx = 0;
-    if (nextIdx >= sections.length) nextIdx = sections.length - 1;
+  window.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches.length === 1) {
+        touchStartY = e.touches[0].clientY;
+        touchStartX = e.touches[0].clientX;
+      }
+    },
+    { passive: true }
+  );
 
-    if (nextIdx !== currentIdx) {
-      e.preventDefault();
-      isScrolling = true;
-      currentIdx = nextIdx;
+  window.addEventListener(
+    "touchend",
+    (e) => {
+      const previewModal = document.getElementById("previewModal");
+      if (previewModal && previewModal.classList.contains("active")) return;
 
-      sections[currentIdx].scrollIntoView({
-        behavior: "smooth"
-      });
+      const gateModal = document.getElementById("accessGateModal");
+      if (
+        gateModal &&
+        gateModal.classList.contains("active") &&
+        !gateModal.classList.contains("fade-out")
+      )
+        return;
 
-      setTimeout(() => {
-        isScrolling = false;
-      }, 750);
-    }
-  }, { passive: false });
+      if (isTransitioning || e.changedTouches.length === 0) return;
+
+      const deltaY = touchStartY - e.changedTouches[0].clientY;
+      const deltaX = touchStartX - e.changedTouches[0].clientX;
+
+      // Only trigger if swipe is clearly vertical (so horizontal 3D tape swipes don't conflict)
+      if (Math.abs(deltaY) > 55 && Math.abs(deltaY) > Math.abs(deltaX) * 1.4) {
+        const direction = deltaY > 0 ? 1 : -1;
+        const nextIdx = currentIdx + direction;
+        if (nextIdx >= 0 && nextIdx < sections.length) {
+          smoothScrollToSection(nextIdx);
+        }
+      }
+    },
+    { passive: true }
+  );
 });
 
 // =========================================================

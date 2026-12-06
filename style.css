@@ -323,7 +323,10 @@ body.modal-open {
 }
 .top-right-links a:hover { color: var(--gold-primary); }
 
-/* SCROLL SECTIONS */
+html {
+  background-color: var(--bg-color);
+}
+
 .scroll-section {
   min-height: 100vh;
   width: 100%;
@@ -334,22 +337,28 @@ body.modal-open {
   align-items: center;
   padding: 120px 60px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  opacity: 0.45;
+  transform: scale(0.985);
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.home-hero-section {
-  background: radial-gradient(circle at 50% 45%, #16161b 0%, #09090b 75%);
+.scroll-section.section-active {
+  opacity: 1;
+  transform: scale(1);
 }
 
-.featured-section {
-  height: 100vh;
-  padding: 0;
-  background: #09090b;
-  overflow: hidden;
+/* REVEAL ANIMATION */
+.anim-reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.community-section {
-  background: #09090b;
-  padding: 100px 60px;
+.anim-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* HOME HERO CONTENT */
