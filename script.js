@@ -756,7 +756,7 @@ function updateCameraForViewport() {
   const viewWidth = featuredSection ? featuredSection.clientWidth : window.innerWidth;
 
   camera.aspect = viewWidth / Math.max(viewHeight, 1);
-  camera.position.z = isMobile ? 19.5 : 13.5;
+  camera.position.z = isMobile ? 15.2 : 13.5;
   camera.updateProjectionMatrix();
   renderer.setSize(viewWidth, viewHeight);
 }
@@ -852,11 +852,11 @@ if (mobileInspectBtn) {
 
 const isMobileView = window.innerWidth <= 900;
 camera.position.x += (mouseX * 0.65 - camera.position.x) * 0.05;
-const baseCamY = isMobileView ? -0.95 : 0.2;
+const baseCamY = isMobileView ? -0.45 : 0.2;
 camera.position.y += (baseCamY + mouseY * 0.35 - camera.position.y) * 0.05;
-camera.lookAt(0, isMobileView ? -0.65 : -0.15, 0);
+camera.lookAt(0, isMobileView ? -0.35 : -0.15, 0);
 
-const arcRadius = isMobileView ? 14.5 : 11.5;
+const arcRadius = isMobileView ? 12.5 : 11.5;
 const angleStep = isMobileView ? 0.52 : 0.36;
 
 tapeMeshes.forEach((mesh, i) => {
@@ -864,9 +864,9 @@ tapeMeshes.forEach((mesh, i) => {
   const angle = offset * angleStep;
   mesh.position.x = Math.sin(angle) * arcRadius;
   mesh.position.z = (Math.cos(angle) - 1) * arcRadius * 0.85;
-  mesh.position.y = -Math.pow(Math.abs(offset), 1.6) * 0.28 + (isMobileView ? 0.55 : 0.35);
+  mesh.position.y = -Math.pow(Math.abs(offset), 1.6) * 0.28 + (isMobileView ? 0.45 : 0.35);
 
-  const scaleVal = isMobileView ? 0.78 : 1;
+  const scaleVal = isMobileView ? 0.95 : 1;
   mesh.scale.set(scaleVal, scaleVal, scaleVal);
 
   const baseRotationY = -angle * 1.15;
