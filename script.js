@@ -644,3 +644,100 @@ function updateClock() {
 
 setInterval(updateClock, 1000);
 updateClock();
+
+function updateCameraForViewport() {
+  const isMobile = window.innerWidth <= 900;
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.position.z = isMobile ? 17.5 : 13.5;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+// Call immediately after creating camera & renderer
+updateCameraForViewport();
+
+// Replace your existing window resize listener for Three.js with:
+window.addEventListener('resize', updateCameraForViewport);
+
+// Touch Swipe Support for 3D Carousel
+if (container) {
+  container.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      isDragging = true;
+      isHolding = true;
+      dragStartX = e.touches[0].clientX;
+      dragStartIndex = targetIndex;
+      dragDistance = 0;
+    }
+  }, { passive: true });
+
+  container.addEventListener('touchmove', (e) => {
+    if (!isDragging || e.touches.length !== 1) return;
+    const touchX = e.touches[0].clientX;
+    const deltaX = touchX - dragStartX;
+    dragDistance = Math.abs(deltaX);
+    targetIndex = dragStartIndex - deltaX * 0.0085;
+    targetIndex = Math.max(0, Math.min(archiveItems.length - 1, targetIndex));
+  }, { passive: true });
+
+  container.addEventListener('touchend', (e) => {
+    if (isDragging) {
+      isDragging = false;
+      isHolding = false;
+      targetIndex = Math.round(targetIndex);
+
+      // Tap on center tape opens modal
+      if (dragDistance < 10 && e.changedTouches.length > 0) {
+        const touch = e.changedTouches[0];
+        mouseVec.x = (touch.clientX / window.innerWidth) * 2 - 1;
+        mouseVec.y = -(touch.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(mouseVec, camera);
+        const intersects = raycaster.intersectObjects(tapeMeshes);
+        if (intersects.length > 0) {
+          const hit = intersects[0].object;
+          const idx = hit.userData.index;
+          if (idx === Math.round(currentIndex)) {
+            openTapeModal(hit.userData.item, idx);
+          } else {
+            targetIndex = idx;
+          }
+        }
+      }
+    }
+  });
+}
+
+// Desktop & Mobile Inspect / Nav Buttons
+const inspectActiveBtn = document.getElementById('inspectActiveBtn');
+if (inspectActiveBtn) {
+  inspectActiveBtn.addEventListener('click', () => {
+    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
+    openTapeModal(archiveItems[activeIdx], activeIdx);
+  });
+}
+
+const mobilePrevBtn = document.getElementById('mobilePrevBtn');
+if (mobilePrevBtn) {
+  mobilePrevBtn.addEventListener('click', () => {
+    isHolding = true;
+    setTimeout(() => { isHolding = false; }, 2000);
+    targetIndex = Math.max(0, Math.round(targetIndex) - 1);
+  });
+}
+
+const mobileNextBtn = document.getElementById('mobileNextBtn');
+if (mobileNextBtn) {
+  mobileNextBtn.addEventListener('click', () => {
+    isHolding = true;
+    setTimeout(() => { isHolding = false; }, 2000);
+    targetIndex = Math.min(archiveItems.length - 1, Math.round(targetIndex) + 1);
+  });
+}
+
+const mobileInspectBtn = document.getElementById('mobileInspectBtn');
+if (mobileInspectBtn) {
+  mobileInspectBtn.addEventListener('click', () => {
+    const activeIdx = Math.max(0, Math.min(archiveItems.length - 1, Math.round(currentIndex)));
+    openTapeModal(archiveItems[activeIdx], activeIdx);
+  });
+}

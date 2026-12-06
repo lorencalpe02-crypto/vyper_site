@@ -657,17 +657,79 @@ body.modal-open {
 }
 
 /* =========================================================
-   MOBILE RESPONSIVE TAPE CONTROLS & HUD FIX
-========================================================== */
-/* =========================================================
-   MOBILE RESPONSIVE CONTROLS (Magkakatabi ang Prev, Inspect, Next)
+   MOBILE RESPONSIVE TAPE CONTROLS, HUD & LAYOUT FIX
 ========================================================== */
 .mobile-inspect-controls {
   display: none;
 }
 
 @media (max-width: 900px) {
-  .desktop-inspect-row {
+  /* 1. Bezel & Top Header Spacing */
+  .crt-bezel-frame {
+    inset: 8px;
+    border-radius: 20px;
+  }
+
+  .top-nav-wrapper {
+    top: 18px;
+    left: 22px;
+    right: 22px;
+  }
+
+  .brand-logo {
+    height: 36px;
+  }
+
+  .top-right-links {
+    gap: 14px;
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+  }
+
+  /* 2. General Section Padding & Hero Fixes */
+  .scroll-section {
+    padding: 95px 24px 60px 24px;
+  }
+
+  .hero-massive-title {
+    font-size: clamp(2.1rem, 9vw, 3.2rem);
+    margin-bottom: 24px;
+  }
+
+  .space-gap {
+    margin: 0 6px;
+  }
+
+  .hero-bottom-desc p {
+    font-size: 0.78rem;
+  }
+
+  /* 3. Featured 3D HUD & Controls */
+  .vhs-telemetry-hud {
+    bottom: 24px;
+    left: 20px;
+    right: 20px;
+  }
+
+  .telemetry-center {
+    margin-bottom: 0;
+    width: 100%;
+  }
+
+  .tape-title {
+    font-size: 1rem;
+  }
+
+  .tape-tagline {
+    font-size: 0.62rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .desktop-inspect-row,
+  .hud-bottom-bar {
     display: none !important;
   }
 
@@ -682,9 +744,11 @@ body.modal-open {
     padding-top: 12px;
   }
 
-  .mobile-btn, .mobile-inspect-btn {
+  .mobile-btn,
+  .mobile-inspect-btn {
     flex: 1;
-    padding: 10px 4px;
+    padding: 11px 6px;
+    font-family: inherit;
     font-size: 0.65rem;
     letter-spacing: 1px;
     text-align: center;
@@ -701,7 +765,121 @@ body.modal-open {
     font-weight: bold;
   }
 
-  .hud-bottom-bar {
-    display: none !important;
+  /* 4. Community Section Single-Column Stack */
+  .community-section {
+    padding: 95px 24px 60px 24px;
+    align-items: flex-start;
+  }
+
+  .comm-layout-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .index-row {
+    padding: 16px 6px;
+    gap: 12px;
+  }
+
+  .index-row:hover {
+    padding-left: 10px;
+  }
+
+  .row-info h3 {
+    font-size: 0.95rem;
+  }
+
+  .row-info p {
+    font-size: 0.74rem;
+    line-height: 1.45;
+  }
+
+  .row-num {
+    font-size: 0.7rem;
+  }
+
+  .bottom-cta {
+    text-align: center;
+    margin-top: 28px;
+    padding-bottom: 16px;
+  }
+
+  /* 5. Preview Modal Mobile Stacked Layout */
+  .modal-container-split {
+    flex-direction: column-reverse;
+    overflow-y: auto;
+  }
+
+  .modal-media-panel {
+    width: 100%;
+    height: 38vh;
+    min-height: 240px;
+    flex: none;
+  }
+
+  .media-fade-overlay {
+    background: linear-gradient(0deg, #0c0c0e 0%, rgba(12, 12, 14, 0.4) 35%, transparent 75%);
+  }
+
+  .modal-sidebar-panel {
+    width: 100%;
+    min-width: 100%;
+    height: auto;
+    flex: 1;
+    padding: 20px 24px 32px 24px;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+
+  .sidebar-top-bar {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 10;
+  }
+
+  .modal-close-x {
+    background: rgba(12, 12, 14, 0.85);
+    backdrop-filter: blur(4px);
+  }
+
+  .sidebar-body-content {
+    margin: 0;
+    gap: 10px;
+  }
+
+  .modal-title-main {
+    font-size: 1.45rem;
+  }
+
+  .sidebar-body-content p {
+    font-size: 0.78rem;
+    line-height: 1.55;
+  }
+
+  .sidebar-footer-action {
+    padding-top: 8px;
+    margin-top: auto;
+  }
+
+  /* 6. Preloader & Age Gate Mobile Adjustments */
+  .preloader {
+    padding: 24px 20px;
+  }
+
+  .gate-center-elements {
+    gap: 18px;
+  }
+
+  .gate-choice-btn {
+    padding: 10px 24px;
+  }
+
+  .access-gate-overlay.opened .gate-text-top {
+    transform: translateY(-95px);
+  }
+
+  .access-gate-overlay.opened .gate-text-bottom {
+    transform: translateY(95px);
   }
 }
