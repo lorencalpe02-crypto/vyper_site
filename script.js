@@ -752,10 +752,13 @@ updateClock();
 
 function updateCameraForViewport() {
   const isMobile = window.innerWidth <= 900;
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.position.z = isMobile ? 17.5 : 13.5;
+  const viewHeight = featuredSection ? featuredSection.clientHeight : window.innerHeight;
+  const viewWidth = featuredSection ? featuredSection.clientWidth : window.innerWidth;
+
+  camera.aspect = viewWidth / Math.max(viewHeight, 1);
+  camera.position.z = isMobile ? 19.5 : 13.5;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(viewWidth, viewHeight);
 }
 
 // Call immediately after creating camera & renderer
@@ -846,3 +849,35 @@ if (mobileInspectBtn) {
     openTapeModal(archiveItems[activeIdx], activeIdx);
   });
 }
+
+const isMobileView = window.innerWidth <= 900;
+camera.position.x += (mouseX * 0.65 - camera.position.x) * 0.05;
+const baseCamY = isMobileView ? -0.95 : 0.2;
+camera.position.y += (baseCamY + mouseY * 0.35 - camera.position.y) * 0.05;
+camera.lookAt(0, isMobileView ? -0.65 : -0.15, 0);
+
+const arcRadius = isMobileView ? 14.5 : 11.5;
+const angleStep = isMobileView ? 0.52 : 0.36;
+
+tapeMeshes.forEach((mesh, i) => {
+  const offset = i - currentIndex;
+  const angle = offset * angleStep;
+  mesh.position.x = Math.sin(angle) * arcRadius;
+  mesh.position.z = (Math.cos(angle) - 1) * arcRadius * 0.85;
+  mesh.position.y = -Math.pow(Math.abs(offset), 1.6) * 0.28 + (isMobileView ? 0.55 : 0.35);
+
+  const scaleVal = isMobileView ? 0.78 : 1;
+  mesh.scale.set(scaleVal, scaleVal, scaleVal);
+
+  const baseRotationY = -angle * 1.15;
+  const centerFactor = Math.max(0, 1 - Math.abs(offset));
+
+  mesh.rotation.y = baseRotationY * (1 - centerFactor * 0.3) + (i === Math.round(currentIndex) ? mouseX * 0.14 : 0);
+  mesh.rotation.x = i === Math.round(currentIndex) ? -mouseY * 0.08 : 0.04;
+  mesh.rotation.z = -offset * 0.03;
+});
+
+const targetY = Math.max(
+  0,
+  sections[index].getBoundingClientRect().top + (window.scrollY || window.pageYOffset)
+);

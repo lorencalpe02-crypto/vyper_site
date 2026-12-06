@@ -23,23 +23,41 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background-color: var(--bg-color);
 }
 
-body {
-  background-color: var(--bg-color);
-  color: var(--text-main);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  overflow-x: hidden;
-  user-select: none;
+.scroll-section {
+  min-height: 100vh;
+  width: 100%;
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 120px 60px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  opacity: 0.45;
+  transform: scale(0.985);
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* I-lock ang scroll ng buong site kapag may active modal o preloader */
-body.modal-open {
-  overflow: hidden !important;
-  height: 100vh !important;
+.scroll-section.section-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* REVEAL ANIMATION */
+.anim-reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.anim-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* =========================================================
@@ -671,10 +689,21 @@ html {
 }
 
 @media (max-width: 900px) {
-  /* 1. Bezel & Top Header Spacing */
-  .crt-bezel-frame {
-    inset: 8px;
-    border-radius: 20px;
+  /* Iwasan ang scale/opacity glitch sa scroll-section sa mobile */
+  .scroll-section {
+    min-height: 100dvh;
+    width: 100%;
+    padding: 84px 20px 40px 20px;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none;
+  }
+
+  .featured-section {
+    height: 100dvh;
+    min-height: 100dvh;
+    padding: 0 !important;
+    overflow: hidden;
   }
 
   .top-nav-wrapper {
@@ -711,25 +740,40 @@ html {
     font-size: 0.78rem;
   }
 
-  /* 3. Featured 3D HUD & Controls */
+  /* Ayusin ang pwesto ng HUD sa ibaba para hindi maputol */
   .vhs-telemetry-hud {
-    bottom: 24px;
-    left: 20px;
-    right: 20px;
+    position: absolute;
+    top: auto;
+    bottom: 18px;
+    left: 16px;
+    right: 16px;
+    z-index: 15;
   }
 
   .telemetry-center {
+    max-width: 100%;
     margin-bottom: 0;
-    width: 100%;
+    padding: 0 4px;
+    background: linear-gradient(to top, rgba(9, 9, 11, 0.92) 70%, rgba(9, 9, 11, 0));
+    padding-top: 14px;
+  }
+
+  .tape-code {
+    font-size: 0.58rem;
+    margin-bottom: 2px;
   }
 
   .tape-title {
-    font-size: 1rem;
+    font-size: 0.92rem;
+    letter-spacing: 1.2px;
+    margin-bottom: 4px;
+    line-height: 1.2;
   }
 
   .tape-tagline {
-  font-size: 0.62rem;
-  line-height: 1.45;
+  font-size: 0.6rem;
+  line-height: 1.35;
+  margin-bottom: 6px;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -749,27 +793,27 @@ html {
     align-items: center;
     gap: 8px;
     width: 100%;
-    margin-top: 12px;
+    margin-top: 8px;
+    padding-top: 8px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
-    padding-top: 12px;
   }
 
   .mobile-btn,
   .mobile-inspect-btn {
     flex: 1;
-    padding: 11px 6px;
+    padding: 9px 4px;
     font-family: inherit;
-    font-size: 0.65rem;
-    letter-spacing: 1px;
+    font-size: 0.62rem;
+    letter-spacing: 0.8px;
     text-align: center;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     color: var(--text-main);
     cursor: pointer;
   }
 
   .mobile-inspect-btn {
-    background: rgba(212, 175, 55, 0.15);
+    background: rgba(212, 175, 55, 0.18);
     border: 1px solid var(--gold-primary);
     color: var(--gold-primary);
     font-weight: bold;
