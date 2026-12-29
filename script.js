@@ -801,8 +801,7 @@ window.addEventListener('DOMContentLoaded', () => {
   if (holidayContainer && typeof THREE !== 'undefined') {
     const hScene = new THREE.Scene();
     hSceneRef = hScene;
-    const hCamera = new THREE.PerspectiveCamera(48, holidayContainer.clientWidth / Math.max(holidayContainer.clientHeight, 1), 0.1, 100);
-    hCamera.position.set(0, 2.8, 10.5);
+    const hCamera = new THREE.PerspectiveCamera(45, holidayContainer.clientWidth / Math.max(holidayContainer.clientHeight, 1), 0.1, 100);
 
     const hRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     hRenderer.setSize(holidayContainer.clientWidth, holidayContainer.clientHeight);
@@ -817,22 +816,23 @@ window.addEventListener('DOMContentLoaded', () => {
     hGoldRim.position.set(-6, 4, -5);
     hScene.add(hGoldRim);
 
-    // 3D Christmas Tree
+    // 3D Christmas Tree (Centered & scaled to fit cleanly behind hero text)
     const treeGroup = new THREE.Group();
-    treeGroup.position.set(0, -2.5, -1.2);
+    treeGroup.position.set(0, -3.1, -1.5);
     hScene.add(treeGroup);
 
-    const obsidianMat = new THREE.MeshStandardMaterial({
-      color: 0x0b0b0d,
-      roughness: 0.35,
-      metalness: 0.65
-    });
-    const goldWireMat = new THREE.MeshBasicMaterial({
-      color: 0xd4af37,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.5
-    });
+    function updateHolidayCamera() {
+      const w = holidayContainer.clientWidth;
+      const h = Math.max(holidayContainer.clientHeight, 1);
+      const isMobile = w <= 900;
+      hCamera.aspect = w / h;
+      hCamera.position.set(0, isMobile ? 2.4 : 2.2, isMobile ? 18.5 : 14.5);
+      hCamera.lookAt(0, isMobile ? 0.3 : 0.4, -1.5);
+      treeGroup.scale.setScalar(isMobile ? 0.85 : 0.92);
+      hCamera.updateProjectionMatrix();
+      hRenderer.setSize(w, h);
+    }
+    updateHolidayCamera();
     const lightGoldMat = new THREE.MeshBasicMaterial({
       color: 0xf3e5ab,
       transparent: true,
@@ -917,16 +917,16 @@ window.addEventListener('DOMContentLoaded', () => {
         const r = orbitR + Math.sin(phase * 3.0) * 0.4;
         snakeSegs[i].position.set(
           Math.cos(phase) * r,
-          Math.sin(phase * 2.0) * 0.18 - 2.0,
-          Math.sin(phase) * r - 1.2
+          Math.sin(phase * 2.0) * 0.18 - 2.6,
+          Math.sin(phase) * r - 1.5
         );
         if (i === 0) {
           const nPhase = phase + 0.08;
           const nr = orbitR + Math.sin(nPhase * 3.0) * 0.4;
           snakeSegs[i].lookAt(
             Math.cos(nPhase) * nr,
-            Math.sin(nPhase * 2.0) * 0.18 - 2.0,
-            Math.sin(nPhase) * nr - 1.2
+            Math.sin(nPhase * 2.0) * 0.18 - 2.6,
+            Math.sin(nPhase) * nr - 1.5
           );
         }
       }
@@ -938,7 +938,8 @@ window.addEventListener('DOMContentLoaded', () => {
           posAttr.array[j * 3] += sw.velocities[j].x;
           posAttr.array[j * 3 + 1] += sw.velocities[j].y;
           posAttr.array[j * 3 + 2] += sw.velocities[j].z;
-        }
+    window.addEventListener('resize', updateHolidayCamera);
+  }
         posAttr.needsUpdate = true;
         sw.life -= 0.015;
         sw.points.material.opacity = Math.max(0, sw.life);
@@ -1009,7 +1010,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // Modals
   const toasts = [
     'Happy Late Christmas and a golden 2027 to every Vyper member! Stay fierce and keep thriving.',
-    'Cheers from @thisisvyper, @Just_ST4R, Kairo, and the whole team! Here’s to more GL drops in 2027.',
+    'Cheers from Owner Vyper (@thisisvyperx), Admins Starzy (@Starzywolf) and Kairo (@Just_ST4R)! Here’s to more GL drops in 2027.',
     'System status: 2027 Protocol Primed. May your new year be filled with wins, peace, and great stories!'
   ];
 
