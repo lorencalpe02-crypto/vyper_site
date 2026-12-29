@@ -357,8 +357,6 @@ function openTapeModal(item, index) {
 }
 
 function closeTapeModal() {
-  const currentScrollY = window.scrollY || window.pageYOffset;
-  
   previewModal.classList.remove('active');
   document.documentElement.classList.remove('modal-open');
   document.body.classList.remove('modal-open'); 
@@ -427,17 +425,24 @@ function animate() {
 
   currentIndex += (targetIndex - currentIndex) * 0.05;
 
+  const isMobileView = window.innerWidth <= 900;
   camera.position.x += (mouseX * 0.65 - camera.position.x) * 0.05;
-  camera.position.y += (0.2 + mouseY * 0.35 - camera.position.y) * 0.05;
-  camera.lookAt(0, -0.15, 0);
+  const baseCamY = isMobileView ? -0.55 : 0.2;
+  camera.position.y += (baseCamY + mouseY * 0.35 - camera.position.y) * 0.05;
+  camera.lookAt(0, isMobileView ? -0.45 : -0.15, 0);
 
-  const arcRadius = 11.5;
+  const arcRadius = isMobileView ? 12.5 : 11.5;
+  const angleStep = isMobileView ? 0.52 : 0.36;
+
   tapeMeshes.forEach((mesh, i) => {
     const offset = i - currentIndex;
-    const angle = offset * 0.36;
+    const angle = offset * angleStep;
     mesh.position.x = Math.sin(angle) * arcRadius;
     mesh.position.z = (Math.cos(angle) - 1) * arcRadius * 0.85;
-    mesh.position.y = -Math.pow(Math.abs(offset), 1.6) * 0.28 + 0.35;
+    mesh.position.y = -Math.pow(Math.abs(offset), 1.6) * 0.28 + (isMobileView ? 0.72 : 0.35);
+
+    const scaleVal = isMobileView ? 0.95 : 1;
+    mesh.scale.set(scaleVal, scaleVal, scaleVal);
     
     const baseRotationY = -angle * 1.15;
     const centerFactor = Math.max(0, 1 - Math.abs(offset));
@@ -451,21 +456,33 @@ function animate() {
   if (activeIdx !== lastActiveIdx) {
     lastActiveIdx = activeIdx;
     const item = archiveItems[activeIdx];
-    document.getElementById('activeTapeCode').textContent = item.code;
-    document.getElementById('activeTapeTitle').textContent = item.title;
-    document.getElementById('activeTapeDesc').textContent = item.desc;
-    document.getElementById('activeTapeGenre').textContent = item.sub;
+    const codeEl = document.getElementById('activeTapeCode');
+    const titleEl = document.getElementById('activeTapeTitle');
+    const descEl = document.getElementById('activeTapeDesc');
+    const genreEl = document.getElementById('activeTapeGenre');
+    if (codeEl) codeEl.textContent = item.code;
+    if (titleEl) titleEl.textContent = item.title;
+    if (descEl) descEl.textContent = item.desc;
+    if (genreEl) genreEl.textContent = item.sub;
   }
 
   renderer.render(scene, camera);
 }
 animate();
 
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+function updateCameraForViewport() {
+  const isMobile = window.innerWidth <= 900;
+  const viewHeight = featuredSection ? featuredSection.clientHeight : window.innerHeight;
+  const viewWidth = featuredSection ? featuredSection.clientWidth : window.innerWidth;
+
+  camera.aspect = viewWidth / Math.max(viewHeight, 1);
+  camera.position.z = isMobile ? 15.2 : 13.5;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
+  renderer.setSize(viewWidth, viewHeight);
+}
+
+updateCameraForViewport();
+window.addEventListener('resize', updateCameraForViewport);
 
 // =========================================================
 // 4. CINEMATIC EASING SECTION SCROLL & REVEAL TRANSITIONS
@@ -475,16 +492,18 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentIdx = 0;
   let isTransitioning = false;
 
-  // Custom cubic-bezier smooth scroll (glides with cinematic weight)
   function smoothScrollToSection(index) {
     if (index < 0 || index >= sections.length) return;
     currentIdx = index;
     isTransitioning = true;
 
-    const targetY = sections[index].offsetTop;
+    const targetY = Math.max(
+      0,
+      sections[index].getBoundingClientRect().top + (window.scrollY || window.pageYOffset)
+    );
     const startY = window.scrollY || window.pageYOffset;
     const distance = targetY - startY;
-    const duration = 950; // ms — increase to 1100 for slower luxury glide
+    const duration = 950;
     let startTime = null;
 
     function easeInOutCubic(t) {
@@ -513,7 +532,6 @@ document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(step);
   }
 
-  // Track active section & trigger entrance animations per section
   const sectionObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -542,7 +560,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   sections.forEach((sec) => sectionObserver.observe(sec));
 
-  // Wire up all anchor links (#homeSection, #featuredSection, #communitySection)
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener("click", (e) => {
       const targetId = link.getAttribute("href");
@@ -555,7 +572,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Desktop Mouse Wheel Transition
   window.addEventListener(
     "wheel",
     (e) => {
@@ -575,7 +591,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // Ignore tiny trackpad micro-scrolls
       if (Math.abs(e.deltaY) < 18) return;
 
       const direction = e.deltaY > 0 ? 1 : -1;
@@ -589,7 +604,6 @@ document.addEventListener("DOMContentLoaded", () => {
     { passive: false }
   );
 
-  // Mobile Vertical Swipe Section Transition
   let touchStartY = 0;
   let touchStartX = 0;
 
@@ -623,7 +637,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const deltaY = touchStartY - e.changedTouches[0].clientY;
       const deltaX = touchStartX - e.changedTouches[0].clientX;
 
-      // Only trigger if swipe is clearly vertical (so horizontal 3D tape swipes don't conflict)
       if (Math.abs(deltaY) > 55 && Math.abs(deltaY) > Math.abs(deltaX) * 1.4) {
         const direction = deltaY > 0 ? 1 : -1;
         const nextIdx = currentIdx + direction;
@@ -644,6 +657,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const gateParallaxBg = document.getElementById("gateParallaxBg");
   const gateYesBtn = document.getElementById("gateYesBtn");
   const gateNoBtn = document.getElementById("gateNoBtn");
+  const bodyEl = document.body;
+
+  bodyEl.classList.add('modal-open');
 
   window.addEventListener('mousemove', (e) => {
     if (gateModal && gateModal.classList.contains('active') && !gateModal.classList.contains('fade-out')) {
@@ -658,6 +674,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (gateYesBtn) {
     gateYesBtn.addEventListener('click', () => {
       gateModal.classList.add('fade-out');
+      bodyEl.classList.remove('modal-open');
       setTimeout(() => {
         gateModal.classList.remove('active', 'opened');
       }, 800);
@@ -666,45 +683,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (gateNoBtn) {
     gateNoBtn.addEventListener('click', () => {
-      gateModal.classList.add('fade-out');
-      setTimeout(() => {
-        gateModal.classList.remove('active', 'opened');
-      }, 800);
+      window.location.replace("about:blank");
     });
   }
-});
-
-// =========================================================
-// AGE VERIFICATION GATE CONTROLS (AUTO-ADDED)
-// =========================================================
-window.addEventListener('DOMContentLoaded', () => {
-  const bodyEl = document.body;
-  
-  // Sa simula, i-lock muna ang scroll habang lumilitaw ang preloader/gate
-  bodyEl.classList.add('modal-open');
-
-  // Kunin ang mga buttons base sa kanilang text o class kung sakaling walang ID
-  const buttons = document.querySelectorAll('#accessGateModal button, .age-gate-btn, .btn-yes, .btn-no');
-  
-  buttons.forEach(btn => {
-    const text = btn.textContent.trim().toUpperCase();
-    
-    if (text === 'YES') {
-      btn.addEventListener('click', () => {
-        const gateModal = document.getElementById('accessGateModal');
-        if (gateModal) {
-          gateModal.classList.remove('active', 'opened');
-        }
-        // Alisin ang scroll lock para makapag-scroll na sa homepage
-        bodyEl.classList.remove('modal-open');
-      });
-    } else if (text === 'NO') {
-      btn.addEventListener('click', () => {
-        // Auto exit papunta sa blangkong pahina o ibang site
-        window.location.replace("about:blank");
-      });
-    }
-  });
 });
 
 // =========================================================
@@ -715,8 +696,6 @@ function updateClock() {
   if (!clockEl) return;
   
   const now = new Date();
-  
-  // Listahan ng mga bansa at kani-kanilang timezones
   const worldTimes = [
     { name: 'PHT', zone: 'Asia/Manila' },
     { name: 'JST', zone: 'Asia/Tokyo' },
@@ -724,22 +703,8 @@ function updateClock() {
     { name: 'GMT', zone: 'Etc/GMT' }
   ];
 
-  // Pwede nating i-cycle o ipakita sila nang sabay-sabay.
-  // Halimbawa: Kunin ang oras base sa bawat bansa at pagdugtungin o i-rotate.
-  const timeStrings = worldTimes.map(item => {
-    const timeStr = new Intl.DateTimeFormat('en-GB', {
-      timeZone: item.zone,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false
-    }).format(now);
-    return `${timeStr} ${item.name}`;
-  });
-
-  // Ilalagay natin sila nang naka-row sa hudClock (pwede ring magpalitan kada segundo)
-  const currentIndex = Math.floor(now.getTime() / 2000) % worldTimes.length; // Nagpapalit bawat 2 segundo
-  const activeWorld = worldTimes[currentIndex];
+  const currentIdx = Math.floor(now.getTime() / 2000) % worldTimes.length;
+  const activeWorld = worldTimes[currentIdx];
   
   const activeTimeStr = new Intl.DateTimeFormat('en-GB', {
     timeZone: activeWorld.zone,
@@ -754,23 +719,6 @@ function updateClock() {
 
 setInterval(updateClock, 1000);
 updateClock();
-
-function updateCameraForViewport() {
-  const isMobile = window.innerWidth <= 900;
-  const viewHeight = featuredSection ? featuredSection.clientHeight : window.innerHeight;
-  const viewWidth = featuredSection ? featuredSection.clientWidth : window.innerWidth;
-
-  camera.aspect = viewWidth / Math.max(viewHeight, 1);
-  camera.position.z = isMobile ? 15.2 : 13.5;
-  camera.updateProjectionMatrix();
-  renderer.setSize(viewWidth, viewHeight);
-}
-
-// Call immediately after creating camera & renderer
-updateCameraForViewport();
-
-// Replace your existing window resize listener for Three.js with:
-window.addEventListener('resize', updateCameraForViewport);
 
 // Touch Swipe Support for 3D Carousel
 if (container) {
@@ -799,7 +747,6 @@ if (container) {
       isHolding = false;
       targetIndex = Math.round(targetIndex);
 
-      // Tap on center tape opens modal
       if (dragDistance < 10 && e.changedTouches.length > 0) {
         const touch = e.changedTouches[0];
         mouseVec.x = (touch.clientX / window.innerWidth) * 2 - 1;
@@ -855,38 +802,6 @@ if (mobileInspectBtn) {
   });
 }
 
-const isMobileView = window.innerWidth <= 900;
-camera.position.x += (mouseX * 0.65 - camera.position.x) * 0.05;
-const baseCamY = isMobileView ? -0.55 : 0.2;
-camera.position.y += (baseCamY + mouseY * 0.35 - camera.position.y) * 0.05;
-camera.lookAt(0, isMobileView ? -0.45 : -0.15, 0);
-
-const arcRadius = isMobileView ? 12.5 : 11.5;
-const angleStep = isMobileView ? 0.52 : 0.36;
-
-tapeMeshes.forEach((mesh, i) => {
-  const offset = i - currentIndex;
-  const angle = offset * angleStep;
-  mesh.position.x = Math.sin(angle) * arcRadius;
-  mesh.position.z = (Math.cos(angle) - 1) * arcRadius * 0.85;
-  mesh.position.y = -Math.pow(Math.abs(offset), 1.6) * 0.28 + (isMobileView ? 0.72 : 0.35);
-
-  const scaleVal = isMobileView ? 0.95 : 1;
-  mesh.scale.set(scaleVal, scaleVal, scaleVal);
-
-  const baseRotationY = -angle * 1.15;
-  const centerFactor = Math.max(0, 1 - Math.abs(offset));
-
-  mesh.rotation.y = baseRotationY * (1 - centerFactor * 0.3) + (i === Math.round(currentIndex) ? mouseX * 0.14 : 0);
-  mesh.rotation.x = i === Math.round(currentIndex) ? -mouseY * 0.08 : 0.04;
-  mesh.rotation.z = -offset * 0.03;
-});
-
-const targetY = Math.max(
-  0,
-  sections[index].getBoundingClientRect().top + (window.scrollY || window.pageYOffset)
-);
-
 window.addEventListener('touchmove', (e) => {
   if (previewModal && previewModal.classList.contains('active')) {
     e.preventDefault();
@@ -898,3 +813,191 @@ window.addEventListener('wheel', (e) => {
     e.preventDefault();
   }
 }, { passive: false });
+
+// =========================================================
+// 6. HOLIDAY 2027 PORTAL (COUNTDOWN, MODALS & MINI-GAME)
+// =========================================================
+window.addEventListener('DOMContentLoaded', () => {
+  // Countdown to Jan 1, 2027
+  const cdDays = document.getElementById('cd-days');
+  const cdHours = document.getElementById('cd-hours');
+  const cdMins = document.getElementById('cd-mins');
+  const cdSecs = document.getElementById('cd-secs');
+
+  function updateHolidayCountdown() {
+    if (!cdDays) return;
+    const diff = Math.max(0, new Date('January 1, 2027 00:00:00').getTime() - Date.now());
+    cdDays.textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+    cdHours.textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+    cdMins.textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+    cdSecs.textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+  }
+  updateHolidayCountdown();
+  setInterval(updateHolidayCountdown, 1000);
+
+  // 3D Slithering Golden Vyper Snake (No Matrix)
+  const holidayContainer = document.getElementById('holiday-webgl-container');
+  if (holidayContainer && typeof THREE !== 'undefined') {
+    const hScene = new THREE.Scene();
+    const hCamera = new THREE.PerspectiveCamera(45, holidayContainer.clientWidth / Math.max(holidayContainer.clientHeight, 1), 0.1, 100);
+    hCamera.position.set(0, 2.2, 8.5);
+
+    const hRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    hRenderer.setSize(holidayContainer.clientWidth, holidayContainer.clientHeight);
+    hRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    holidayContainer.appendChild(hRenderer.domElement);
+
+    hScene.add(new THREE.AmbientLight(0xffffff, 0.5));
+    const hGoldLight = new THREE.PointLight(0xf3e5ab, 2.2, 25);
+    hGoldLight.position.set(4, 6, 5);
+    hScene.add(hGoldLight);
+
+    const viperMat = new THREE.MeshStandardMaterial({
+      color: 0xd4af37,
+      metalness: 0.9,
+      roughness: 0.22,
+      emissive: 0x3b2a04,
+      emissiveIntensity: 0.45
+    });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfff6d6 });
+
+    const segCount = 26;
+    const snakeSegs = [];
+    for (let i = 0; i < segCount; i++) {
+      const t = i / (segCount - 1);
+      const r = i === 0 ? 0.28 : (0.25 * (1 - t * 0.72));
+      const geo = i === 0
+        ? new THREE.ConeGeometry(r * 1.15, 0.7, 8)
+        : new THREE.SphereGeometry(r, 12, 10);
+      if (i === 0) geo.rotateX(Math.PI / 2);
+
+      const seg = new THREE.Mesh(geo, viperMat);
+      if (i === 0) {
+        const eyeGeo = new THREE.SphereGeometry(0.05, 8, 8);
+        const lEye = new THREE.Mesh(eyeGeo, eyeMat);
+        lEye.position.set(0.11, 0.09, 0.16);
+        const rEye = new THREE.Mesh(eyeGeo, eyeMat);
+        rEye.position.set(-0.11, 0.09, 0.16);
+        seg.add(lEye, rEye);
+      }
+      hScene.add(seg);
+      snakeSegs.push(seg);
+    }
+
+    const hClock = new THREE.Clock();
+    function animateHolidaySnake() {
+      requestAnimationFrame(animateHolidaySnake);
+      const elapsed = hClock.getElapsedTime();
+      const orbitR = 3.1;
+
+      for (let i = 0; i < snakeSegs.length; i++) {
+        const phase = elapsed * 1.15 - i * 0.18;
+        const r = orbitR + Math.sin(phase * 3.0) * 0.45;
+        snakeSegs[i].position.set(
+          Math.cos(phase) * r,
+          Math.sin(phase * 2.0) * 0.25 - 0.4,
+          Math.sin(phase) * r
+        );
+        if (i === 0) {
+          const nPhase = phase + 0.08;
+          const nr = orbitR + Math.sin(nPhase * 3.0) * 0.45;
+          snakeSegs[i].lookAt(
+            Math.cos(nPhase) * nr,
+            Math.sin(nPhase * 2.0) * 0.25 - 0.4,
+            Math.sin(nPhase) * nr
+          );
+        }
+      }
+      hRenderer.render(hScene, hCamera);
+    }
+    animateHolidaySnake();
+
+    window.addEventListener('resize', () => {
+      const w = holidayContainer.clientWidth;
+      const h = Math.max(holidayContainer.clientHeight, 1);
+      hCamera.aspect = w / h;
+      hCamera.updateProjectionMatrix();
+      hRenderer.setSize(w, h);
+    });
+  }
+
+  // Modals
+  const toasts = [
+    'Happy Late Christmas and a golden 2027 to every Vyper member! Stay fierce and keep thriving.',
+    'Cheers from @thisisvyper, @Just_ST4R, Kairo, and the whole team! Here’s to more GL drops in 2027.',
+    'System status: 2027 Protocol Primed. May your new year be filled with wins, peace, and great stories!'
+  ];
+
+  document.getElementById('btn-highlights')?.addEventListener('click', () => {
+    document.getElementById('modal-highlights')?.classList.add('active');
+  });
+  document.getElementById('btn-ignite')?.addEventListener('click', () => {
+    const msgEl = document.getElementById('toast-message');
+    if (msgEl) msgEl.textContent = toasts[Math.floor(Math.random() * toasts.length)];
+    document.getElementById('modal-toast')?.classList.add('active');
+  });
+  document.getElementById('btn-game')?.addEventListener('click', () => {
+    document.getElementById('modal-game')?.classList.add('active');
+    const grid = document.getElementById('memory-grid');
+    if (grid && grid.children.length === 0) initVyperMatchGame();
+  });
+
+  document.querySelectorAll('[data-close]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.getElementById(btn.getAttribute('data-close'))?.classList.remove('active');
+    });
+  });
+
+  // Golden Match Mini-Game
+  const symbols = ['🐍', '🎄', '✨', '👑', '🥂', '🎆'];
+  let flipped = [], pairs = 0, moves = 0, locked = false;
+
+  function initVyperMatchGame() {
+    const grid = document.getElementById('memory-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    flipped = []; pairs = 0; moves = 0; locked = false;
+    document.getElementById('game-moves').textContent = '0';
+    document.getElementById('game-pairs').textContent = '0/6';
+    document.getElementById('game-win-banner').style.display = 'none';
+
+    [...symbols, ...symbols].sort(() => Math.random() - 0.5).forEach((sym) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'hg-card';
+      card.textContent = 'V';
+      card.dataset.sym = sym;
+      card.addEventListener('click', () => {
+        if (locked || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+        card.classList.add('flipped');
+        card.textContent = sym;
+        flipped.push(card);
+        if (flipped.length === 2) {
+          moves++;
+          document.getElementById('game-moves').textContent = moves;
+          locked = true;
+          const [a, b] = flipped;
+          if (a.dataset.sym === b.dataset.sym) {
+            a.classList.add('matched');
+            b.classList.add('matched');
+            pairs++;
+            document.getElementById('game-pairs').textContent = `${pairs}/6`;
+            flipped = []; locked = false;
+            if (pairs === 6) {
+              document.getElementById('game-win-moves').textContent = moves;
+              document.getElementById('game-win-banner').style.display = 'block';
+            }
+          } else {
+            setTimeout(() => {
+              a.classList.remove('flipped'); a.textContent = 'V';
+              b.classList.remove('flipped'); b.textContent = 'V';
+              flipped = []; locked = false;
+            }, 650);
+          }
+        }
+      });
+      grid.appendChild(card);
+    });
+  }
+  document.getElementById('game-restart-btn')?.addEventListener('click', initVyperMatchGame);
+});
