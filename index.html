@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VYPER — Cinematic GL Hub & Archive</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>VYPER — Cinematic GL Hub &amp; Archive</title>
   <link rel="icon" type="image/png" href="SILVER.PNG">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Allura&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -63,26 +66,28 @@
   <header class="top-nav-wrapper">
     <div class="brand-left">
       <a href="#homeSection" class="brand-logo-link">
-  <img src="SILVER.PNG" alt="VYPER" class="brand-logo" onerror="this.style.display='none'; document.getElementById('fallbackBrand').style.display='block';">
-  <span id="fallbackBrand" class="brand-fallback" style="display:none;">VYPER</span>
-</a>
+        <img src="SILVER.PNG" alt="VYPER" class="brand-logo" onerror="this.style.display='none'; document.getElementById('fallbackBrand').style.display='block';">
+        <span id="fallbackBrand" class="brand-fallback" style="display:none;">VYPER</span>
+      </a>
     </div>
 
     <nav class="top-right-links">
-      <a href="#homeSection">SESSIONS</a>
+      <a href="#homeSection">HOME</a>
       <a href="#featuredSection">FEATURED</a>
       <a href="#communitySection">CONTACT</a>
     </nav>
   </header>
 
   <!-- =========================================================
-       SECTION 1: HOME PAGE
+       SECTION 1: HOME PAGE + 3D CHRISTMAS TREE & VYPER SNAKE
   ========================================================== -->
   <section id="homeSection" class="scroll-section home-hero-section">
     <canvas id="starfieldCanvas" class="starfield-canvas"></canvas>
+    <div id="holiday-webgl-container"></div>
+    <div class="holiday-vignette"></div>
 
     <div class="home-hero-content anim-reveal">
-      <div class="coord-tag-top">[ 30-100HZ // CINEMATIC FREQUENCY ]</div>
+      <div class="coord-tag-top">[ HOLIDAY PROTOCOL // 2026 &rarr; 2027 ]</div>
       
       <h1 class="hero-massive-title">
         <span>WELCOME</span> <span class="space-gap">TO</span>
@@ -95,10 +100,25 @@
           Vyper brings Girls' Love enthusiasts together through curated dramas, exclusive community releases, 
           and a shared passion for GL storytelling — all in one place.
         </p>
-        <div class="hero-cta-group">
-          <a href="#featuredSection" class="pill-btn primary">ENTER FEATURED &darr;</a>
-          <a href="#communitySection" class="pill-btn secondary">DISCOVER</a>
-        </div>
+      </div>
+
+      <!-- Live 2027 Countdown -->
+      <div class="holiday-countdown">
+        <div class="hc-box"><span id="cd-days">00</span><small>DAYS</small></div>
+        <span class="hc-sep">:</span>
+        <div class="hc-box"><span id="cd-hours">00</span><small>HRS</small></div>
+        <span class="hc-sep">:</span>
+        <div class="hc-box"><span id="cd-mins">00</span><small>MIN</small></div>
+        <span class="hc-sep">:</span>
+        <div class="hc-box"><span id="cd-secs">00</span><small>SEC</small></div>
+      </div>
+
+      <!-- Hero & Holiday Actions -->
+      <div class="hero-cta-group" style="margin-top: 20px;">
+        <a href="#featuredSection" class="pill-btn primary">ENTER FEATURED &darr;</a>
+        <button type="button" id="btn-ignite" class="pill-btn secondary">⚡ IGNITE 2027</button>
+        <button type="button" id="btn-highlights" class="pill-btn secondary">2026 WRAPPED</button>
+        <button type="button" id="btn-game" class="pill-btn secondary">🎮 PLAY GAME</button>
       </div>
 
       <div class="coord-tag-bottom">ALPHA + 6.8 HZ &nbsp;&bull;&nbsp; 0 &nbsp;&bull;&nbsp; ~</div>
@@ -154,14 +174,14 @@
     <div class="section-inner-comm">
       <div class="comm-layout-grid">
         <div class="comm-left anim-reveal">
-          <span class="section-index">[ 03 // NETWORK & BOTS ]</span>
+          <span class="section-index">[ 03 // NETWORK &amp; BOTS ]</span>
           <h2 class="section-heading">COMMUNITY HUBS</h2>
           <p class="editorial-subtext">
             Connect with our main Telegram community, use our automated request bots, or explore the Bilibili space.
           </p>
           <div class="comm-feature-box">
             <div class="feature-badge">LIVE SYSTEM STATUS</div>
-            <p>Vaelith & Reqbot are available around the clock to assist with drama requests, community guidance, and automated services.</p>
+            <p>Vaelith &amp; Reqbot are available around the clock to assist with drama requests, community guidance, and automated services.</p>
           </div>
         </div>
 
@@ -244,64 +264,10 @@
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="script.js"></script>
-
-  <!-- ... existing code ... -->
-    <nav class="top-right-links">
-      <a href="#homeSection">SESSIONS</a>
-      <a href="#featuredSection">FEATURED</a>
-      <a href="#communitySection">CONTACT</a>
-      <a href="#holidaySection" style="color: var(--gold-primary);">HOLIDAY 2027</a>
-    </nav>
-  </header>
-<!-- ... existing code ... -->
-          <div class="bottom-cta anim-reveal">
-            <a href="#homeSection" class="back-top-link">&uarr; BACK TO HOME</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       SECTION 4: HOLIDAY 2027 PORTAL (THE VYPER SNAKE)
-  ========================================================== -->
-  <section id="holidaySection" class="scroll-section holiday-section">
-    <div id="holiday-webgl-container"></div>
-    <div class="holiday-vignette"></div>
-
-    <div class="holiday-hud-wrap anim-reveal">
-      <p class="holiday-kicker">&gt; HOLIDAY_PROTOCOL_2027</p>
-      <h2 class="holiday-title">VYPER SNAKE</h2>
-      <p class="holiday-sub">Late Christmas &amp; New Year Community Portal</p>
-
-      <div class="holiday-countdown">
-        <div class="hc-box"><span id="cd-days">00</span><small>DAYS</small></div>
-        <span class="hc-sep">:</span>
-        <div class="hc-box"><span id="cd-hours">00</span><small>HRS</small></div>
-        <span class="hc-sep">:</span>
-        <div class="hc-box"><span id="cd-mins">00</span><small>MIN</small></div>
-        <span class="hc-sep">:</span>
-        <div class="hc-box"><span id="cd-secs">00</span><small>SEC</small></div>
-      </div>
-
-      <div class="holiday-actions">
-        <button id="btn-ignite" class="pill-btn primary">⚡ IGNITE 2027</button>
-        <button id="btn-highlights" class="pill-btn secondary">2026 WRAPPED</button>
-        <button id="btn-game" class="pill-btn secondary">🎮 PLAY GAME</button>
-      </div>
-
-      <div class="bottom-cta" style="margin-top: 28px;">
-        <a href="#homeSection" class="back-top-link">&uarr; BACK TO HOME</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- HOLIDAY MODALS -->
+  <!-- HOLIDAY MODAL 1: 2026 WRAPPED HIGHLIGHTS -->
   <div id="modal-highlights" class="holiday-modal-backdrop">
     <div class="holiday-modal-card">
-      <button data-close="modal-highlights" class="holiday-close-btn" aria-label="Close">✕</button>
+      <button type="button" data-close="modal-highlights" class="holiday-close-btn" aria-label="Close">✕</button>
       <p class="holiday-kicker" style="text-align:center;">VYPER WRAPPED</p>
       <h3 class="holiday-script-title">2026 Highlights</h3>
       <div class="holiday-highlight-list">
@@ -318,41 +284,43 @@
           <p>Huge gratitude to <strong>@thisisvyper</strong>, <strong>@Just_ST4R</strong>, <strong>Kairo</strong>, and every single member who kept the community safe, respectful, and thriving all year long.</p>
         </div>
       </div>
-      <button data-close="modal-highlights" class="pill-btn primary" style="width:100%; margin-top:16px;">BACK TO THE VAULT</button>
+      <button type="button" data-close="modal-highlights" class="pill-btn primary" style="width:100%; margin-top:18px; padding:12px;">BACK TO THE VAULT</button>
     </div>
   </div>
 
+  <!-- HOLIDAY MODAL 2: CHEERS TO 2027 TOAST -->
   <div id="modal-toast" class="holiday-modal-backdrop">
     <div class="holiday-modal-card" style="text-align:center;">
-      <button data-close="modal-toast" class="holiday-close-btn" aria-label="Close">✕</button>
+      <button type="button" data-close="modal-toast" class="holiday-close-btn" aria-label="Close">✕</button>
       <p class="holiday-kicker">&gt; TRANSMISSION_RECEIVED</p>
-      <h3 class="holiday-title" style="font-size:1.6rem; margin:10px 0;">CHEERS TO 2027!</h3>
-      <p id="toast-message" style="font-size:0.85rem; color:#d4d4d8; line-height:1.6; margin-bottom:20px;">
+      <h3 class="holiday-title" style="font-size:1.65rem; margin:10px 0;">CHEERS TO 2027!</h3>
+      <p id="toast-message" style="font-size:0.85rem; color:#d4d4d8; line-height:1.65; margin-bottom:22px;">
         Happy Late Christmas and a golden 2027 to every Vyper member!
       </p>
-      <button data-close="modal-toast" class="pill-btn primary">ACKNOWLEDGE</button>
+      <button type="button" data-close="modal-toast" class="pill-btn primary" style="padding:11px 28px;">ACKNOWLEDGE</button>
     </div>
   </div>
 
+  <!-- HOLIDAY MODAL 3: GOLDEN MATCH MINI-GAME -->
   <div id="modal-game" class="holiday-modal-backdrop">
     <div class="holiday-modal-card">
-      <button data-close="modal-game" class="holiday-close-btn" aria-label="Close">✕</button>
+      <button type="button" data-close="modal-game" class="holiday-close-btn" aria-label="Close">✕</button>
       <p class="holiday-kicker" style="text-align:center;">VYPER ARCADE</p>
       <h3 class="holiday-script-title">Golden Match</h3>
       <div class="hg-stats">
         <span>MOVES: <strong id="game-moves">0</strong></span>
         <span>PAIRS: <strong id="game-pairs">0/6</strong></span>
-        <button id="game-restart-btn" class="hg-reset">RESET</button>
+        <button type="button" id="game-restart-btn" class="hg-reset">RESET</button>
       </div>
       <div id="memory-grid" class="hg-grid"></div>
       <div id="game-win-banner" class="hg-win" style="display:none;">
         🎉 VAULT UNLOCKED! HAPPY 2027! (<span id="game-win-moves">0</span> moves)
       </div>
-      <button data-close="modal-game" class="pill-btn primary" style="width:100%; margin-top:14px;">BACK TO THE VAULT</button>
+      <button type="button" data-close="modal-game" class="pill-btn primary" style="width:100%; margin-top:16px; padding:12px;">BACK TO THE VAULT</button>
     </div>
   </div>
 
-  <!-- PREVIEW MODAL (SPLIT-SCREEN DARK LUXURY LAYOUT) -->
-<!-- ... existing code ... -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
